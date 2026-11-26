@@ -6,11 +6,14 @@
 
 <h1>Danh sách sinh viên</h1>
 
-<p>
-    <a asp-action="Create"
-       class="btn btn-primary"
-       data-student-modal-url="@Url.Action("Create")">Thêm sinh viên</a>
-</p>
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create"
+           class="btn btn-primary"
+           data-student-modal-url="@Url.Action("Create")">Thêm sinh viên</a>
+    </p>
+}
 
 <div id="student-crud-message" class="alert d-none" role="status" aria-live="polite"></div>
 

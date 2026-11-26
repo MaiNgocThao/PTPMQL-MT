@@ -1,10 +1,12 @@
 using DemoMVC1.Data;
 using DemoMVC1.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace DemoMVC1.Controllers
 {
+    [Authorize]
     public class FacultyController(ApplicationDbContext context) : Controller
     {
         private readonly ApplicationDbContext _context = context;
@@ -59,6 +61,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             var faculty = new Faculty();
@@ -72,6 +75,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Faculty faculty)
         {
@@ -112,6 +116,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? facultyId)
         {
             if (facultyId == null)
@@ -134,6 +139,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int facultyId, Faculty faculty)
         {
@@ -212,6 +218,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? facultyId)
         {
             if (facultyId == null)
@@ -234,6 +241,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpPost, ActionName("Delete")]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int facultyId)
         {

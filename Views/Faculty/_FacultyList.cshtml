@@ -26,12 +26,15 @@ else
                             <button type="button"
                                     class="btn btn-sm btn-outline-secondary"
                                     data-faculty-modal-url="@Url.Action("Details", new { facultyId = faculty.FacultyId })">Chi tiết</button>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-primary"
-                                    data-faculty-modal-url="@Url.Action("Edit", new { facultyId = faculty.FacultyId })">Sửa</button>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-danger"
-                                    data-faculty-modal-url="@Url.Action("Delete", new { facultyId = faculty.FacultyId })">Xóa</button>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        data-faculty-modal-url="@Url.Action("Edit", new { facultyId = faculty.FacultyId })">Sửa</button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-faculty-modal-url="@Url.Action("Delete", new { facultyId = faculty.FacultyId })">Xóa</button>
+                            }
                         </td>
                     </tr>
                 }

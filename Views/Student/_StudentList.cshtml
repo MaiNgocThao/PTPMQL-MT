@@ -35,14 +35,17 @@ else
                                asp-route-studentCode="@student.StudentCode"
                                class="btn btn-sm btn-outline-secondary"
                                data-student-modal-url="@Url.Action("Details", new { studentCode = student.StudentCode })">Chi tiết</a>
-                            <a asp-action="Edit"
-                               asp-route-studentCode="@student.StudentCode"
-                               class="btn btn-sm btn-outline-primary"
-                               data-student-modal-url="@Url.Action("Edit", new { studentCode = student.StudentCode })">Sửa</a>
-                            <a asp-action="Delete"
-                               asp-route-studentCode="@student.StudentCode"
-                               class="btn btn-sm btn-outline-danger"
-                               data-student-modal-url="@Url.Action("Delete", new { studentCode = student.StudentCode })">Xóa</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-studentCode="@student.StudentCode"
+                                   class="btn btn-sm btn-outline-primary"
+                                   data-student-modal-url="@Url.Action("Edit", new { studentCode = student.StudentCode })">Sửa</a>
+                                <a asp-action="Delete"
+                                   asp-route-studentCode="@student.StudentCode"
+                                   class="btn btn-sm btn-outline-danger"
+                                   data-student-modal-url="@Url.Action("Delete", new { studentCode = student.StudentCode })">Xóa</a>
+                            }
                         </td>
                     </tr>
                 }

@@ -11,11 +11,14 @@
     <div class="alert alert-danger">@TempData["FacultyDeleteError"]</div>
 }
 
-<p>
-    <button type="button"
-            class="btn btn-primary"
-            data-faculty-modal-url="@Url.Action("Create")">Thêm khoa</button>
-</p>
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <button type="button"
+                class="btn btn-primary"
+                data-faculty-modal-url="@Url.Action("Create")">Thêm khoa</button>
+    </p>
+}
 
 <div id="faculty-crud-message" class="alert d-none" role="status" aria-live="polite"></div>
 

@@ -11,5 +11,8 @@
     <dt class="col-sm-3">Tên khoa</dt>
     <dd class="col-sm-9">@Model.FacultyName</dd>
 </dl>
-<a asp-action="Edit" asp-route-facultyId="@Model.FacultyId" class="btn btn-primary">Sửa</a>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Edit" asp-route-facultyId="@Model.FacultyId" class="btn btn-primary">Sửa</a>
+}
 <a asp-action="Index" class="btn btn-secondary">Quay lại</a>

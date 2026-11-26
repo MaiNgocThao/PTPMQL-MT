@@ -8,9 +8,12 @@
     <partial name="_StudentDetails" model="Model" />
 </div>
 <div class="modal-footer">
-    <a asp-action="Edit"
-       asp-route-studentCode="@Model.StudentCode"
-       class="btn btn-primary"
-       data-student-modal-url="@Url.Action("Edit", new { studentCode = Model.StudentCode })">Sửa</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Edit"
+           asp-route-studentCode="@Model.StudentCode"
+           class="btn btn-primary"
+           data-student-modal-url="@Url.Action("Edit", new { studentCode = Model.StudentCode })">Sửa</a>
+    }
     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
 </div>

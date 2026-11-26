@@ -1,11 +1,13 @@
 using DemoMVC1.Data;
 using DemoMVC1.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace DemoMVC1.Controllers
 {
+    [Authorize]
     public class StudentController(ApplicationDbContext context) : Controller
     {
         private readonly ApplicationDbContext _context = context;
@@ -191,6 +193,7 @@ namespace DemoMVC1.Controllers
 
         // CREATE - Hiển thị form thêm sinh viên
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             LoadFaculties();
@@ -211,6 +214,7 @@ namespace DemoMVC1.Controllers
 
         // CREATE - Lưu sinh viên mới
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Student student)
         {
@@ -312,6 +316,7 @@ namespace DemoMVC1.Controllers
 
         // EDIT - Hiển thị form sửa sinh viên
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(string? studentCode)
         {
             if (studentCode == null)
@@ -339,6 +344,7 @@ namespace DemoMVC1.Controllers
 
         // EDIT - Lưu thông tin đã sửa
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             string studentCode, Student student)
@@ -411,6 +417,7 @@ namespace DemoMVC1.Controllers
 
         // DELETE - Hiển thị trang xác nhận xóa
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(string? studentCode)
         {
             if (studentCode == null)
@@ -437,6 +444,7 @@ namespace DemoMVC1.Controllers
 
         // DELETE - Thực hiện xóa sinh viên
         [HttpPost, ActionName("Delete")]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string studentCode)
         {
