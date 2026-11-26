@@ -1,5 +1,6 @@
 using DemoMVC1.Data;
 using DemoMVC1.Models;
+using DemoMVC1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -8,9 +9,12 @@ using Microsoft.EntityFrameworkCore;
 namespace DemoMVC1.Controllers
 {
     [Authorize]
-    public class StudentController(ApplicationDbContext context) : Controller
+    public class StudentController(
+        ApplicationDbContext context,
+        IAppEmailSender emailSender) : Controller
     {
         private readonly ApplicationDbContext _context = context;
+        private readonly IAppEmailSender _emailSender = emailSender;
 
         // Hàm tự động sinh mã sinh viên
         private async Task<string> GenerateStudentCode(int facultyId, int enrollmentYear)
@@ -276,6 +280,11 @@ namespace DemoMVC1.Controllers
                     }
                 }
 
+                await _emailSender.SendEmailAsync(
+                    student.Email,
+                    "Thông báo nghiệp vụ: đã tạo sinh viên",
+                    $"<p>Hệ thống đã tạo sinh viên <strong>{System.Net.WebUtility.HtmlEncode(student.FullName)}</strong> với mã <strong>{System.Net.WebUtility.HtmlEncode(student.StudentCode)}</strong>.</p>");
+
                 if (IsAjaxRequest())
                 {
                     return Ok(new { message = "Đã thêm sinh viên thành công." });
@@ -391,6 +400,7 @@ namespace DemoMVC1.Controllers
 
             if (ModelState.IsValid)
             {
+                var oldEmail = existingStudent.Email;
                 existingStudent.FullName = student.FullName;
                 existingStudent.Email = student.Email;
                 existingStudent.Address = student.Address;
@@ -401,6 +411,19 @@ namespace DemoMVC1.Controllers
                 }
 
                 await _context.SaveChangesAsync();
+
+                await _emailSender.SendEmailAsync(
+                    existingStudent.Email,
+                    "Thông báo nghiệp vụ: đã cập nhật sinh viên",
+                    $"<p>Thông tin sinh viên <strong>{System.Net.WebUtility.HtmlEncode(existingStudent.FullName)}</strong> (mã <strong>{System.Net.WebUtility.HtmlEncode(existingStudent.StudentCode)}</strong>) vừa được cập nhật.</p>");
+
+                if (!string.Equals(oldEmail, existingStudent.Email, StringComparison.OrdinalIgnoreCase))
+                {
+                    await _emailSender.SendEmailAsync(
+                        oldEmail,
+                        "Thông báo bảo mật: email sinh viên đã thay đổi",
+                        $"<p>Email liên hệ của sinh viên <strong>{System.Net.WebUtility.HtmlEncode(existingStudent.FullName)}</strong> đã thay đổi từ {System.Net.WebUtility.HtmlEncode(oldEmail)} sang {System.Net.WebUtility.HtmlEncode(existingStudent.Email)}.</p>");
+                }
 
                 if (IsAjaxRequest())
                 {
@@ -456,9 +479,16 @@ namespace DemoMVC1.Controllers
                 return StudentNotFound("Không tìm thấy sinh viên.");
             }
 
+            var deletedEmail = student.Email;
+            var deletedName = student.FullName;
             _context.Students.Remove(student);
 
             await _context.SaveChangesAsync();
+
+            await _emailSender.SendEmailAsync(
+                deletedEmail,
+                "Thông báo nghiệp vụ: đã xóa sinh viên",
+                $"<p>Sinh viên <strong>{System.Net.WebUtility.HtmlEncode(deletedName)}</strong> (mã <strong>{System.Net.WebUtility.HtmlEncode(studentCode)}</strong>) đã được xóa khỏi hệ thống.</p>");
 
             if (IsAjaxRequest())
             {

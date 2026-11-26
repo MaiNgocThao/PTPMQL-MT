@@ -1,5 +1,6 @@
 using DemoMVC1.Data;
 using DemoMVC1.Models;
+using DemoMVC1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,9 +8,12 @@ using Microsoft.EntityFrameworkCore;
 namespace DemoMVC1.Controllers
 {
     [Authorize]
-    public class FacultyController(ApplicationDbContext context) : Controller
+    public class FacultyController(
+        ApplicationDbContext context,
+        IAppEmailSender emailSender) : Controller
     {
         private readonly ApplicationDbContext _context = context;
+        private readonly IAppEmailSender _emailSender = emailSender;
 
         private bool IsAjaxRequest()
         {
@@ -107,6 +111,14 @@ namespace DemoMVC1.Controllers
             _context.Faculties.Add(faculty);
             await _context.SaveChangesAsync();
 
+            if (!string.IsNullOrWhiteSpace(User.Identity?.Name))
+            {
+                await _emailSender.SendEmailAsync(
+                    User.Identity.Name,
+                    "Thông báo nghiệp vụ: đã thêm khoa",
+                    $"<p>Đã thêm khoa <strong>{System.Net.WebUtility.HtmlEncode(faculty.FacultyName)}</strong> (mã {faculty.FacultyId}).</p>");
+            }
+
             if (IsAjaxRequest())
             {
                 return Ok(new { message = "Đã thêm khoa thành công." });
@@ -183,6 +195,14 @@ namespace DemoMVC1.Controllers
 
             existing.FacultyName = faculty.FacultyName;
             await _context.SaveChangesAsync();
+
+            if (!string.IsNullOrWhiteSpace(User.Identity?.Name))
+            {
+                await _emailSender.SendEmailAsync(
+                    User.Identity.Name,
+                    "Thông báo nghiệp vụ: đã cập nhật khoa",
+                    $"<p>Đã cập nhật khoa <strong>{System.Net.WebUtility.HtmlEncode(existing.FacultyName)}</strong> (mã {existing.FacultyId}).</p>");
+            }
 
             if (IsAjaxRequest())
             {
@@ -270,6 +290,14 @@ namespace DemoMVC1.Controllers
 
             _context.Faculties.Remove(faculty);
             await _context.SaveChangesAsync();
+
+            if (!string.IsNullOrWhiteSpace(User.Identity?.Name))
+            {
+                await _emailSender.SendEmailAsync(
+                    User.Identity.Name,
+                    "Thông báo nghiệp vụ: đã xóa khoa",
+                    $"<p>Đã xóa khoa <strong>{System.Net.WebUtility.HtmlEncode(faculty.FacultyName)}</strong> (mã {faculty.FacultyId}).</p>");
+            }
 
             if (IsAjaxRequest())
             {
