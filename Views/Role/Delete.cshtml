@@ -1,0 +1,20 @@
+@model DemoMVC1.Models.RoleViewModel
+
+@{
+    ViewData["Title"] = "Xóa role";
+}
+
+<h1>Xác nhận xóa role</h1>
+<div class="alert alert-warning">
+    <p>Bạn sắp xóa role <strong>@Model.Name</strong>.</p>
+    <p>Role này đang gán cho <strong>@ViewBag.AssignedUserCount</strong> người dùng.</p>
+    <p>Thao tác có thể làm người dùng mất quyền truy cập.</p>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+      onsubmit="return confirm('Xác nhận xóa role @Model.Name?');">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

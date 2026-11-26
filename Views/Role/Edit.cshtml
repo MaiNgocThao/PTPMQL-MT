@@ -1,0 +1,24 @@
+@model DemoMVC1.Models.RoleViewModel
+
+@{
+    ViewData["Title"] = "Sửa role";
+}
+
+<h1>Sửa role</h1>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary"
+            onclick="return confirm('Bạn có chắc muốn đổi tên role này? Quyền truy cập theo tên role có thể thay đổi.');">Lưu thay đổi</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

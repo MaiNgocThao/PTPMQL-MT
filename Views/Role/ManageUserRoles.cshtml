@@ -1,0 +1,37 @@
+@model DemoMVC1.Models.UserRoleViewModel
+
+@{
+    ViewData["Title"] = "Quản lý role người dùng";
+}
+
+<h1>Quản lý role</h1>
+<p>
+    Người dùng: <strong>@(string.IsNullOrWhiteSpace(Model.Email) ? Model.UserName : Model.Email)</strong>
+</p>
+
+@if (TempData["RoleError"] != null)
+{
+    <div class="alert alert-danger">@TempData["RoleError"]</div>
+}
+
+<form asp-action="ManageUserRoles" method="post"
+      onsubmit="return confirm('Bạn có chắc muốn thay đổi role cho người dùng này?');">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="userId" value="@Model.UserId" />
+
+    @foreach (var role in Model.Roles)
+    {
+        <div class="form-check">
+            <input class="form-check-input"
+                   type="checkbox"
+                   name="selectedRoles"
+                   value="@role.RoleName"
+                   id="role-@role.RoleName"
+                   @(role.Selected ? "checked" : null) />
+            <label class="form-check-label" for="role-@role.RoleName">@role.RoleName</label>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary mt-3">Lưu role</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Hủy</a>
+</form>

@@ -1,0 +1,77 @@
+@model IReadOnlyList<DemoMVC1.Models.RoleViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý role";
+    var users = ViewBag.Users as IReadOnlyList<Microsoft.AspNetCore.Identity.IdentityUser>
+        ?? [];
+}
+
+<h1>Quản lý role</h1>
+
+@if (TempData["RoleMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["RoleMessage"]</div>
+}
+@if (TempData["RoleError"] != null)
+{
+    <div class="alert alert-danger">@TempData["RoleError"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Thêm role</a>
+</p>
+
+<h2 class="fs-4">Danh sách role</h2>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Tên role</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model)
+            {
+                <tr>
+                    <td>@role.Name</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@role.Id"
+                           class="btn btn-sm btn-outline-primary">Sửa</a>
+                        <a asp-action="Delete"
+                           asp-route-id="@role.Id"
+                           class="btn btn-sm btn-outline-danger">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="fs-4 mt-4">Gán role cho người dùng</h2>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Tên đăng nhập</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in users)
+            {
+                <tr>
+                    <td>@user.Email</td>
+                    <td>@user.UserName</td>
+                    <td>
+                        <a asp-action="ManageUserRoles"
+                           asp-route-userId="@user.Id"
+                           class="btn btn-sm btn-outline-secondary">Quản lý role</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
