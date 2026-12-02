@@ -163,9 +163,15 @@ namespace DemoMVC1.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("IdentityUserId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("StudentCode");
 
                     b.HasIndex("FacultyId");
+
+                    b.HasIndex("IdentityUserId")
+                        .IsUnique();
 
                     b.ToTable("Students");
                 });
@@ -408,6 +414,11 @@ namespace DemoMVC1.Migrations
                     b.HasOne("DemoMVC1.Models.Faculty", "Faculty")
                         .WithMany("Students")
                         .HasForeignKey("FacultyId");
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("IdentityUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Faculty");
                 });

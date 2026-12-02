@@ -42,6 +42,7 @@ namespace DemoMVC1.Models
         [EmailAddress(ErrorMessage = "Email không đúng định dạng")]
         public string Email { get; set; } = string.Empty;
 
+        public string? IdentityUserId { get; set; }
         public int? FacultyId { get; set; }
         [Range(2000, 2099, ErrorMessage = "Năm nhập học phải từ 2000 đến 2099")]
         public int? EnrollmentYear { get; set; }

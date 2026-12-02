@@ -28,6 +28,7 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+builder.Services.AddScoped<StudentIdentityLinker>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

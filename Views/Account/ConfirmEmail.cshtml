@@ -8,6 +8,24 @@
     @if (confirmed)
     {
         <p>Tài khoản của bạn đã được kích hoạt.</p>
+        @if (ViewBag.StudentLinkOutcome is DemoMVC1.Services.StudentIdentityLinkOutcome outcome)
+        {
+            @switch (outcome)
+            {
+                case DemoMVC1.Services.StudentIdentityLinkOutcome.Linked:
+                    <p class="mb-0">Hồ sơ sinh viên đã được liên kết với tài khoản này.</p>
+                    break;
+                case DemoMVC1.Services.StudentIdentityLinkOutcome.NoMatchingStudent:
+                    <p class="mb-0">Chưa tìm thấy hồ sơ sinh viên khớp email; vui lòng liên hệ phòng đào tạo nếu cần truy cập cổng sinh viên.</p>
+                    break;
+                case DemoMVC1.Services.StudentIdentityLinkOutcome.AmbiguousStudent:
+                    <p class="mb-0">Email khớp nhiều hồ sơ sinh viên; vui lòng liên hệ phòng đào tạo.</p>
+                    break;
+                case DemoMVC1.Services.StudentIdentityLinkOutcome.StudentLinkedToAnotherAccount:
+                    <p class="mb-0">Hồ sơ đã được liên kết với tài khoản khác; vui lòng liên hệ phòng đào tạo.</p>
+                    break;
+            }
+        }
         <a asp-action="Login" class="btn btn-primary">Đăng nhập</a>
     }
     else

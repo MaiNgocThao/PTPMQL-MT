@@ -10,7 +10,8 @@ namespace DemoMVC1.Controllers
     public class AccountController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
-        IAppEmailSender emailSender) : Controller
+        IAppEmailSender emailSender,
+        StudentIdentityLinker studentIdentityLinker) : Controller
     {
         [HttpGet]
         [AllowAnonymous]
@@ -137,6 +138,14 @@ namespace DemoMVC1.Controllers
 
             var result = await userManager.ConfirmEmailAsync(user, token);
             ViewBag.Confirmed = result.Succeeded;
+            if (result.Succeeded)
+            {
+                ViewBag.StudentLinkOutcome =
+                    await studentIdentityLinker.LinkConfirmedStudentAsync(
+                        user.Id,
+                        user.Email,
+                        user.EmailConfirmed);
+            }
             return View();
         }
 

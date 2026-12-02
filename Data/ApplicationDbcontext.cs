@@ -61,6 +61,16 @@ namespace DemoMVC1.Data
                 .HasForeignKey(student => student.FacultyId)
                 .IsRequired(false);
 
+            modelBuilder.Entity<Student>()
+                .HasIndex(student => student.IdentityUserId)
+                .IsUnique();
+
+            modelBuilder.Entity<Student>()
+                .HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(student => student.IdentityUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             // Thêm dữ liệu mẫu cho bảng Faculty
             modelBuilder.Entity<Faculty>().HasData(
             new Faculty { FacultyId =1, FacultyName = "Khoa Công nghệ thông tin" },

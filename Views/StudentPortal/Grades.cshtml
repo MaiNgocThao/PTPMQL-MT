@@ -1,0 +1,41 @@
+@model DemoMVC1.Models.StudentPortalViewModel
+
+@{
+    ViewData["Title"] = "Điểm của tôi";
+}
+
+<h1>Điểm của tôi</h1>
+
+@if (Model.Student == null)
+{
+    <div class="alert alert-info">@Model.LinkMessage</div>
+}
+else if (Model.Scores.Count == 0)
+{
+    <div class="alert alert-info">Chưa có điểm nào được ghi nhận cho sinh viên này.</div>
+}
+else
+{
+    <p>Sinh viên: <strong>@Model.Student.FullName</strong> (@Model.Student.StudentCode)</p>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Môn học</th>
+                    <th>Điểm</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var score in Model.Scores)
+                {
+                    <tr>
+                        <td>@score.Subject</td>
+                        <td>@score.Score</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Quay lại hồ sơ</a>

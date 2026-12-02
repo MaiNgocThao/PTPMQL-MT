@@ -1,0 +1,31 @@
+@model DemoMVC1.Models.StudentPortalViewModel
+
+@{
+    ViewData["Title"] = "Hồ sơ sinh viên";
+}
+
+<h1>Hồ sơ của tôi</h1>
+
+@if (Model.Student == null)
+{
+    <div class="alert alert-info">@Model.LinkMessage</div>
+}
+else
+{
+    <dl class="row">
+        <dt class="col-sm-3">Mã sinh viên</dt>
+        <dd class="col-sm-9">@Model.Student.StudentCode</dd>
+        <dt class="col-sm-3">Họ tên</dt>
+        <dd class="col-sm-9">@Model.Student.FullName</dd>
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Student.Email</dd>
+        <dt class="col-sm-3">Địa chỉ</dt>
+        <dd class="col-sm-9">@(Model.Student.Address ?? "Chưa cập nhật")</dd>
+        <dt class="col-sm-3">Khoa</dt>
+        <dd class="col-sm-9">@(Model.Student.Faculty?.FacultyName ?? "Chưa phân khoa")</dd>
+        <dt class="col-sm-3">Năm nhập học</dt>
+        <dd class="col-sm-9">@(Model.Student.EnrollmentYear?.ToString() ?? "Chưa cập nhật")</dd>
+    </dl>
+
+    <a asp-action="Grades" class="btn btn-primary">Xem điểm của tôi</a>
+}
