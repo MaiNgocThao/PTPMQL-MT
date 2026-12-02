@@ -1,0 +1,24 @@
+@model DemoMVC1.Models.UserDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết tài khoản";
+}
+
+<h1>Chi tiết tài khoản</h1>
+<dl class="row">
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Tên đăng nhập</dt>
+    <dd class="col-sm-9">@Model.UserName</dd>
+    <dt class="col-sm-3">Số điện thoại</dt>
+    <dd class="col-sm-9">@(Model.PhoneNumber ?? "Chưa cập nhật")</dd>
+    <dt class="col-sm-3">Role</dt>
+    <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Roles) ? "Chưa gán role" : Model.Roles)</dd>
+    <dt class="col-sm-3">Xác thực email</dt>
+    <dd class="col-sm-9">@(Model.EmailConfirmed ? "Đã xác thực" : "Chưa xác thực")</dd>
+    <dt class="col-sm-3">Hồ sơ sinh viên</dt>
+    <dd class="col-sm-9">@(Model.StudentCode ?? "Không liên kết")</dd>
+    <dt class="col-sm-3">Trạng thái</dt>
+    <dd class="col-sm-9">@(Model.IsLocked ? $"Đã khóa đến {Model.LockoutEnd:dd/MM/yyyy}" : "Hoạt động")</dd>
+</dl>
+<a asp-action="Index" class="btn btn-secondary">Quay lại</a>

@@ -1,0 +1,19 @@
+@model DemoMVC1.Models.StudentScoreViewModel
+@{ var editing = Model.Id != 0; var action = editing ? Url.Action("Edit", new { id = Model.Id }) : Url.Action("Create"); }
+<div class="modal-header"><h2 class="modal-title fs-5">@(editing ? "Sửa điểm" : "Nhập điểm")</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<form action="@action" method="post" class="academic-ajax-form">
+    @Html.AntiForgeryToken()<div class="modal-body"><div asp-validation-summary="All" class="text-danger"></div>
+        @if (editing)
+        {
+            <input asp-for="Id" type="hidden" /><input asp-for="ClassId" type="hidden" /><input asp-for="StudentCode" type="hidden" />
+            <div class="mb-3"><label class="form-label">Mã sinh viên</label><input value="@Model.StudentCode" class="form-control" readonly /></div>
+            <div class="mb-3"><label class="form-label">Lớp học phần</label><input value="@(Model.ClassId?.ToString() ?? "Dữ liệu cũ")" class="form-control" readonly /></div>
+        }
+        else
+        {
+            <div class="mb-3"><label asp-for="ClassId" class="form-label">Lớp học phần</label><select asp-for="ClassId" asp-items="ViewBag.Classes" class="form-select"><option value="">-- Chọn lớp --</option></select><span asp-validation-for="ClassId" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="StudentCode" class="form-label">Sinh viên đã ghi danh</label><select asp-for="StudentCode" asp-items="ViewBag.Students" class="form-select"><option value="">-- Chọn sinh viên --</option></select><span asp-validation-for="StudentCode" class="text-danger"></span></div>
+        }
+        <div class="mb-3"><label asp-for="Score" class="form-label">Điểm (0-10)</label><input asp-for="Score" class="form-control" type="number" min="0" max="10" step="0.01" /><span asp-validation-for="Score" class="text-danger"></span></div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu điểm</button></div>
+</form>

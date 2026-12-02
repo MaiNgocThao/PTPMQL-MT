@@ -1,0 +1,4 @@
+@model DemoMVC1.Models.Course
+<div class="modal-header"><h2 class="modal-title fs-5">Chi tiết môn học</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<div class="modal-body"><dl class="row mb-0"><dt class="col-4">Mã môn</dt><dd class="col-8">@Model.CourseCode</dd><dt class="col-4">Tên môn</dt><dd class="col-8">@Model.CourseName</dd><dt class="col-4">Tín chỉ</dt><dd class="col-8">@Model.Credits</dd></dl></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button></div>

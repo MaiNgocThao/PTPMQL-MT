@@ -1,0 +1,4 @@
+@model DemoMVC1.Models.ExamSchedule
+<div class="modal-header"><h2 class="modal-title fs-5">Chi tiết lịch thi</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<div class="modal-body"><dl class="row mb-0"><dt class="col-4">Kỳ thi</dt><dd class="col-8">@Model.ExamName</dd><dt class="col-4">Môn học</dt><dd class="col-8">@Model.CourseClass.Course.CourseName</dd><dt class="col-4">Lớp</dt><dd class="col-8">@Model.CourseClass.ClassCode</dd><dt class="col-4">Thời gian</dt><dd class="col-8">@Model.StartsAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd><dt class="col-4">Phòng</dt><dd class="col-8">@Model.Room</dd></dl></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button></div>

@@ -14,10 +14,13 @@ namespace DemoMVC1.Controllers;
 public class StudentScoreController(
     ApplicationDbContext context,
     UserManager<IdentityUser> userManager,
-    GradeAccessService gradeAccessService) : Controller
+    GradeAccessService gradeAccessService) : AcademicAjaxController
 {
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        string? searchTerm,
+        int page = 1,
+        int pageSize = 10)
     {
         var userId = userManager.GetUserId(User);
         if (userId == null)
@@ -42,10 +45,36 @@ public class StudentScoreController(
                 accessibleClassIds.Contains(score.ClassId.Value));
         }
 
-        return View(await scores
-            .OrderBy(score => score.StudentCode)
-            .ThenBy(score => score.Subject)
-            .ToListAsync());
+        page = Math.Max(page, 1);
+        pageSize = pageSize is 5 or 10 or 20 or 50 ? pageSize : 10;
+        searchTerm = searchTerm?.Trim();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var pattern = SearchPattern(searchTerm);
+            scores = scores.Where(score =>
+                EF.Functions.Like(score.StudentCode, pattern, "\\") ||
+                EF.Functions.Like(score.Student.FullName, pattern, "\\") ||
+                EF.Functions.Like(score.Subject, pattern, "\\") ||
+                (score.CourseClass != null &&
+                 EF.Functions.Like(score.CourseClass.ClassCode, pattern, "\\")));
+        }
+
+        var totalCount = await scores.CountAsync();
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+        var model = new PagedListViewModel<StudentScore>
+        {
+            Items = await scores.OrderBy(score => score.StudentCode)
+                .ThenBy(score => score.Subject)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(),
+            SearchTerm = searchTerm,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+        return IsAjaxRequest ? PartialView("_List", model) : View(model);
     }
 
     [HttpGet]
@@ -59,7 +88,61 @@ public class StudentScoreController(
         }
 
         await LoadOptionsAsync(userId);
-        return View(new StudentScoreViewModel());
+        var model = new StudentScoreViewModel();
+        return IsAjaxRequest ? PartialView("_FormModal", model) : View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var score = await context.StudentScores
+            .AsNoTracking()
+            .Include(item => item.Student)
+            .Include(item => item.CourseClass)
+                .ThenInclude(item => item!.Course)
+            .FirstOrDefaultAsync(item => item.Id == id);
+        if (score == null)
+        {
+            return NotFound();
+        }
+
+        if (score.ClassId is int classId && !await CanManageClassAsync(classId))
+        {
+            return Forbid();
+        }
+        if (score.ClassId == null && !await HasGlobalAccessAsync())
+        {
+            return Forbid();
+        }
+
+        return PartialView("_DetailsModal", score);
+    }
+
+    [HttpGet, ActionName("Delete")]
+    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.GradesDelete)]
+    public async Task<IActionResult> DeleteConfirmation(int id)
+    {
+        var score = await context.StudentScores
+            .AsNoTracking()
+            .Include(item => item.Student)
+            .Include(item => item.CourseClass)
+                .ThenInclude(item => item!.Course)
+            .FirstOrDefaultAsync(item => item.Id == id);
+        if (score == null)
+        {
+            return NotFound();
+        }
+
+        if (score.ClassId is int classId && !await CanManageClassAsync(classId))
+        {
+            return Forbid();
+        }
+        if (score.ClassId == null && !await HasGlobalAccessAsync())
+        {
+            return Forbid();
+        }
+
+        return PartialView("_DeleteModal", score);
     }
 
     [HttpPost]
@@ -79,7 +162,7 @@ public class StudentScoreController(
                 nameof(model.ClassId),
                 "Vui lòng chọn lớp học phần.");
             await LoadOptionsAsync(userId);
-            return View(model);
+            return InvalidForm(model);
         }
 
         if (!await gradeAccessService.CanManageClassAsync(userId, model.ClassId.Value))
@@ -113,7 +196,7 @@ public class StudentScoreController(
         if (!ModelState.IsValid)
         {
             await LoadOptionsAsync(userId, model.ClassId, model.StudentCode);
-            return View(model);
+            return InvalidForm(model);
         }
 
         context.StudentScores.Add(new StudentScore
@@ -124,7 +207,7 @@ public class StudentScoreController(
             Score = model.Score
         });
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return SaveSucceeded("Đã nhập điểm.");
     }
 
     [HttpGet]
@@ -155,13 +238,14 @@ public class StudentScoreController(
             return Forbid();
         }
 
-        return View(new StudentScoreViewModel
+        var model = new StudentScoreViewModel
         {
             Id = score.Id,
             ClassId = score.ClassId,
             StudentCode = score.StudentCode,
             Score = score.Score
-        });
+        };
+        return IsAjaxRequest ? PartialView("_FormModal", model) : View(model);
     }
 
     [HttpPost]
@@ -193,12 +277,16 @@ public class StudentScoreController(
 
         if (!ModelState.IsValid)
         {
-            return View(model);
+            await LoadOptionsAsync(
+                userManager.GetUserId(User)!,
+                model.ClassId,
+                model.StudentCode);
+            return InvalidForm(model);
         }
 
         score.Score = model.Score;
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return SaveSucceeded("Đã cập nhật điểm.");
     }
 
     [HttpPost]
@@ -225,7 +313,7 @@ public class StudentScoreController(
 
         context.StudentScores.Remove(score);
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return DeleteSucceeded("Đã xóa điểm.");
     }
 
     private async Task<bool> CanManageClassAsync(int classId)

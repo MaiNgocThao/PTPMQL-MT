@@ -1,0 +1,4 @@
+@model DemoMVC1.Models.StudentScore
+<div class="modal-header"><h2 class="modal-title fs-5">Chi tiết điểm</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<div class="modal-body"><dl class="row mb-0"><dt class="col-4">Sinh viên</dt><dd class="col-8">@Model.StudentCode - @Model.Student.FullName</dd><dt class="col-4">Lớp</dt><dd class="col-8">@(Model.CourseClass?.ClassCode ?? "Dữ liệu cũ")</dd><dt class="col-4">Môn học</dt><dd class="col-8">@Model.Subject</dd><dt class="col-4">Điểm</dt><dd class="col-8">@Model.Score</dd></dl></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button></div>

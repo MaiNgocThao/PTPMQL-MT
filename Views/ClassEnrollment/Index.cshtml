@@ -1,37 +1,20 @@
-@model IReadOnlyList<DemoMVC1.Models.ClassEnrollment>
+@model DemoMVC1.Models.PagedListViewModel<DemoMVC1.Models.ClassEnrollment>
 
 @{
     ViewData["Title"] = "Ghi danh lớp";
 }
 
-<h1>Ghi danh sinh viên</h1>
-@if (ViewBag.EnrollmentError != null)
-{
-    <div class="alert alert-warning">@ViewBag.EnrollmentError</div>
-}
-<p><a asp-action="Create" class="btn btn-primary">Ghi danh sinh viên</a></p>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Lớp</th><th>Môn học</th><th>Mã sinh viên</th><th>Họ tên</th><th>Ngày ghi danh</th><th></th></tr>
-    </thead>
-    <tbody>
-        @foreach (var enrollment in Model)
-        {
-            <tr>
-                <td>@enrollment.CourseClass.ClassCode</td>
-                <td>@enrollment.CourseClass.Course.CourseName</td>
-                <td>@enrollment.StudentCode</td>
-                <td>@enrollment.Student.FullName</td>
-                <td>@enrollment.EnrolledAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
-                <td>
-                    <form asp-action="Delete" method="post" onsubmit="return confirm('Bỏ ghi danh sinh viên này?');">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="classId" value="@enrollment.ClassId" />
-                        <input type="hidden" name="studentCode" value="@enrollment.StudentCode" />
-                        <button class="btn btn-sm btn-outline-danger">Bỏ ghi danh</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div id="academic-crud" data-list-url="@Url.Action("Index")">
+    <h1>Ghi danh sinh viên</h1>
+    <div id="academic-crud-message" class="alert d-none" role="status" aria-live="polite"></div>
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-md-6"><label for="academic-search" class="form-label">Tìm lớp, môn hoặc sinh viên</label><input id="academic-search" class="form-control" type="search" value="@Model.SearchTerm" autocomplete="off" /></div>
+        <div class="col-auto"><button id="academic-search-button" type="button" class="btn btn-primary">Tìm kiếm</button><button id="academic-clear-search-button" type="button" class="btn btn-outline-secondary">Xóa từ khóa</button></div>
+        <div class="col-auto ms-md-auto"><label for="academic-page-size" class="form-label">Số dòng mỗi trang</label><select id="academic-page-size" class="form-select">@foreach (var size in new[] { 5, 10, 20, 50 }) { if (Model.PageSize == size) { <option value="@size" selected>@size</option> } else { <option value="@size">@size</option> } }</select></div>
+        <div class="col-auto"><button type="button" class="btn btn-primary" data-academic-modal-url="@Url.Action("Create")">Ghi danh sinh viên</button></div>
+    </div>
+    <div id="academic-list-error" class="alert alert-danger d-none" role="alert"></div><div id="academic-list-loading" class="text-center py-3 d-none" role="status">Đang tải danh sách...</div>
+    <div id="academic-list-container" aria-live="polite"><partial name="_List" model="Model" /></div>
+    <div class="modal fade" id="academic-modal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" id="academic-modal-content"></div></div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /><partial name="_AcademicCrudScripts" /> }

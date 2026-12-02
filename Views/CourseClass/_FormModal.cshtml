@@ -1,0 +1,12 @@
+@model DemoMVC1.Models.CourseClass
+@{ var editing = Model.ClassId != 0; var action = editing ? Url.Action("Edit", new { id = Model.ClassId }) : Url.Action("Create"); }
+<div class="modal-header"><h2 class="modal-title fs-5">@(editing ? "Sửa lớp học phần" : "Thêm lớp học phần")</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<form action="@action" method="post" class="academic-ajax-form">
+    @Html.AntiForgeryToken()<div class="modal-body"><div asp-validation-summary="All" class="text-danger"></div>
+        @if (editing) { <input asp-for="ClassId" type="hidden" /> }
+        <div class="mb-3"><label asp-for="ClassCode" class="form-label">Mã lớp</label><input asp-for="ClassCode" class="form-control" /><span asp-validation-for="ClassCode" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="CourseId" class="form-label">Môn học</label><select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select"><option value="">-- Chọn môn học --</option></select><span asp-validation-for="CourseId" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="AcademicYear" class="form-label">Năm học (YYYY-YYYY)</label><input asp-for="AcademicYear" class="form-control" /><span asp-validation-for="AcademicYear" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Semester" class="form-label">Học kỳ</label><input asp-for="Semester" class="form-control" type="number" min="1" max="3" /><span asp-validation-for="Semester" class="text-danger"></span></div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+</form>

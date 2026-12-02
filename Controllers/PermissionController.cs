@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DemoMVC1.Controllers
 {
-    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.PermissionsManage)]
+    [Authorize(Roles = "Admin", Policy = PermissionCodes.Prefix + PermissionCodes.PermissionsManage)]
     public class PermissionController(
         ApplicationDbContext context,
         RoleManager<IdentityRole> roleManager,

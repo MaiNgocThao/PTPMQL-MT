@@ -1,0 +1,10 @@
+@model DemoMVC1.Models.ClassEnrollmentViewModel
+@{ var editing = Model.OriginalClassId > 0; var action = editing ? Url.Action("Edit") : Url.Action("Create"); }
+<div class="modal-header"><h2 class="modal-title fs-5">@(editing ? "Sửa ghi danh" : "Ghi danh sinh viên")</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<form action="@action" method="post" class="academic-ajax-form">
+    @Html.AntiForgeryToken()<div class="modal-body"><div asp-validation-summary="All" class="text-danger"></div>
+        @if (editing) { <input asp-for="OriginalClassId" type="hidden" /><input asp-for="OriginalStudentCode" type="hidden" /> }
+        <div class="mb-3"><label asp-for="ClassId" class="form-label">Lớp học phần</label><select asp-for="ClassId" asp-items="ViewBag.Classes" class="form-select"><option value="">-- Chọn lớp --</option></select><span asp-validation-for="ClassId" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="StudentCode" class="form-label">Sinh viên</label><select asp-for="StudentCode" asp-items="ViewBag.Students" class="form-select"><option value="">-- Chọn sinh viên --</option></select><span asp-validation-for="StudentCode" class="text-danger"></span></div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+</form>

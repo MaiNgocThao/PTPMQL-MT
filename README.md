@@ -19,3 +19,7 @@
 6.Lệnh tạo Controller mới : ac_controller
 
 7. Cấu trúc pattern: "{controller=Home}/{action=Index}
+
+## Cấu hình tài khoản Admin khởi tạo
+
+Khi ứng dụng cần tạo tài khoản Admin lần đầu, hãy cấu hình `Identity:BootstrapAdminPassword` bằng .NET User Secrets hoặc biến môi trường `Identity__BootstrapAdminPassword`. Không đặt mật khẩu này trực tiếp trong mã nguồn hoặc `appsettings.json`. Nếu database đã có tài khoản Admin, không cần cấu hình giá trị bootstrap.

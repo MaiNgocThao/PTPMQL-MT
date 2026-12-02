@@ -1,33 +1,20 @@
-@model IReadOnlyList<DemoMVC1.Models.ExamSchedule>
+@model DemoMVC1.Models.PagedListViewModel<DemoMVC1.Models.ExamSchedule>
 
 @{
     ViewData["Title"] = "Lịch thi";
 }
 
-<h1>Quản lý lịch thi</h1>
-<p><a asp-action="Create" class="btn btn-primary">Thêm lịch thi</a></p>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Ngày giờ</th><th>Môn học</th><th>Lớp</th><th>Kỳ thi</th><th>Phòng</th><th></th></tr>
-    </thead>
-    <tbody>
-        @foreach (var exam in Model)
-        {
-            <tr>
-                <td>@exam.StartsAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                <td>@exam.CourseClass.Course.CourseName</td>
-                <td>@exam.CourseClass.ClassCode</td>
-                <td>@exam.ExamName</td>
-                <td>@exam.Room</td>
-                <td class="text-nowrap">
-                    <a asp-action="Edit" asp-route-id="@exam.ExamScheduleId" class="btn btn-sm btn-outline-primary">Sửa</a>
-                    <form asp-action="Delete" asp-route-id="@exam.ExamScheduleId" method="post" class="d-inline"
-                          onsubmit="return confirm('Xóa lịch thi này?');">
-                        @Html.AntiForgeryToken()
-                        <button class="btn btn-sm btn-outline-danger">Xóa</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div id="academic-crud" data-list-url="@Url.Action("Index")">
+    <h1>Quản lý lịch thi</h1>
+    <div id="academic-crud-message" class="alert d-none" role="status" aria-live="polite"></div>
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-md-6"><label for="academic-search" class="form-label">Tìm kỳ thi, phòng, lớp hoặc môn</label><input id="academic-search" class="form-control" type="search" value="@Model.SearchTerm" autocomplete="off" /></div>
+        <div class="col-auto"><button id="academic-search-button" type="button" class="btn btn-primary">Tìm kiếm</button><button id="academic-clear-search-button" type="button" class="btn btn-outline-secondary">Xóa từ khóa</button></div>
+        <div class="col-auto ms-md-auto"><label for="academic-page-size" class="form-label">Số dòng mỗi trang</label><select id="academic-page-size" class="form-select">@foreach (var size in new[] { 5, 10, 20, 50 }) { if (Model.PageSize == size) { <option value="@size" selected>@size</option> } else { <option value="@size">@size</option> } }</select></div>
+        <div class="col-auto"><button type="button" class="btn btn-primary" data-academic-modal-url="@Url.Action("Create")">Thêm lịch thi</button></div>
+    </div>
+    <div id="academic-list-error" class="alert alert-danger d-none" role="alert"></div><div id="academic-list-loading" class="text-center py-3 d-none" role="status">Đang tải danh sách...</div>
+    <div id="academic-list-container" aria-live="polite"><partial name="_List" model="Model" /></div>
+    <div class="modal fade" id="academic-modal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" id="academic-modal-content"></div></div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /><partial name="_AcademicCrudScripts" /> }

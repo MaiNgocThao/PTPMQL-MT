@@ -1,0 +1,7 @@
+@model DemoMVC1.Models.LecturerAssignment
+<div class="modal-header"><h2 class="modal-title fs-5">Xác nhận gỡ phân công</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<form asp-action="Delete" method="post" class="academic-delete-form">@Html.AntiForgeryToken()
+    <input type="hidden" name="classId" value="@Model.ClassId" /><input type="hidden" name="lecturerUserId" value="@Model.LecturerUserId" />
+    <div class="modal-body"><p>Gỡ giảng viên <strong>@Model.Lecturer.Email</strong> khỏi lớp <strong>@Model.CourseClass.ClassCode</strong>?</p><div class="alert alert-danger d-none academic-server-error" role="alert"></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-danger">Gỡ phân công</button></div>
+</form>

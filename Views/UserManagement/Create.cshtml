@@ -1,0 +1,23 @@
+@model DemoMVC1.Models.InviteUserViewModel
+
+@{
+    ViewData["Title"] = "Tạo tài khoản";
+}
+
+<h1>Tạo tài khoản Student</h1>
+<p class="text-muted">Tài khoản mới chỉ nhận role Student. Đường dẫn xác thực và tạo mật khẩu sẽ được gửi qua email.</p>
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Tạo và gửi hướng dẫn</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

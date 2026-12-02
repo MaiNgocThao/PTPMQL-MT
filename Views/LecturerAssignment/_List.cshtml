@@ -1,0 +1,19 @@
+@model DemoMVC1.Models.PagedListViewModel<DemoMVC1.Models.LecturerAssignment>
+<div class="academic-list-results" data-current-page="@Model.Page">
+    @if (Model.Items.Count == 0) { <div class="alert alert-info" role="status">Không tìm thấy phân công phù hợp.</div> }
+    else
+    {
+        <div class="table-responsive"><table class="table table-striped table-hover align-middle"><thead><tr><th>Lớp</th><th>Môn học</th><th>Giảng viên</th><th>Thao tác</th></tr></thead><tbody>
+        @foreach (var item in Model.Items) { <tr><td>@item.CourseClass.ClassCode</td><td>@item.CourseClass.Course.CourseName</td><td>@item.Lecturer.Email</td><td class="text-nowrap">
+            <button class="btn btn-sm btn-outline-secondary" data-academic-modal-url="@Url.Action("Details", new { classId = item.ClassId, lecturerUserId = item.LecturerUserId })">Chi tiết</button>
+            <button class="btn btn-sm btn-outline-primary" data-academic-modal-url="@Url.Action("Edit", new { classId = item.ClassId, lecturerUserId = item.LecturerUserId })">Sửa</button>
+            <button class="btn btn-sm btn-outline-danger" data-academic-modal-url="@Url.Action("Delete", new { classId = item.ClassId, lecturerUserId = item.LecturerUserId })">Gỡ</button>
+        </td></tr> }
+        </tbody></table></div>
+    }
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Hiển thị @((Model.Page - 1) * Model.PageSize + (Model.Items.Count == 0 ? 0 : 1))-@Math.Min(Model.Page * Model.PageSize, Model.TotalCount) trên tổng @Model.TotalCount</span><nav aria-label="Phân trang phân công"><ul class="pagination mb-0">
+        <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")"><a class="page-link academic-page-link" href="#" data-page="1">Đầu</a></li><li class="page-item @(Model.HasPreviousPage ? "" : "disabled")"><a class="page-link academic-page-link" href="#" data-page="@(Model.Page - 1)">Trước</a></li>
+        @for (var number = Math.Max(1, Model.Page - 2); number <= Math.Min(Model.TotalPages, Model.Page + 2); number++) { <li class="page-item @(number == Model.Page ? "active" : "")"><a class="page-link academic-page-link" href="#" data-page="@number">@number</a></li> }
+        <li class="page-item @(Model.HasNextPage ? "" : "disabled")"><a class="page-link academic-page-link" href="#" data-page="@(Model.Page + 1)">Sau</a></li><li class="page-item @(Model.HasNextPage ? "" : "disabled")"><a class="page-link academic-page-link" href="#" data-page="@Model.TotalPages">Cuối</a></li>
+    </ul></nav></div>
+</div>

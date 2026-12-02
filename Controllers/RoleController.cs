@@ -1,13 +1,17 @@
+using System.Data;
+using DemoMVC1.Data;
 using DemoMVC1.Models;
 using DemoMVC1.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DemoMVC1.Controllers
 {
-    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.RolesManage)]
+    [Authorize(Roles = "Admin", Policy = PermissionCodes.Prefix + PermissionCodes.RolesManage)]
     public class RoleController(
+        ApplicationDbContext context,
         RoleManager<IdentityRole> roleManager,
         UserManager<IdentityUser> userManager) : Controller
     {
@@ -20,7 +24,7 @@ namespace DemoMVC1.Controllers
         ];
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             var roles = roleManager.Roles
                 .Where(role => FixedRoles.Contains(role.Name!))
@@ -31,11 +35,6 @@ namespace DemoMVC1.Controllers
                     Name = role.Name ?? string.Empty
                 })
                 .ToList();
-
-            var users = userManager.Users
-                .OrderBy(user => user.Email)
-                .ToList();
-            ViewBag.Users = users;
 
             return View(roles);
         }
@@ -82,6 +81,8 @@ namespace DemoMVC1.Controllers
             string userId,
             List<string>? selectedRoles)
         {
+            await using var transaction = await context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
             var user = await userManager.FindByIdAsync(userId);
             if (user == null)
             {
@@ -104,6 +105,14 @@ namespace DemoMVC1.Controllers
             var rolesToAdd = requestedRoles.Except(currentRoles).ToList();
             var rolesToRemove = currentRoles.Except(requestedRoles).ToList();
 
+            if (rolesToRemove.Contains("Admin") &&
+                !await AdminAccountSafety.HasAnotherActiveAdminAsync(userManager, user.Id))
+            {
+                TempData["RoleError"] =
+                    "Không thể gỡ role Admin khỏi tài khoản Admin cuối cùng còn hoạt động.";
+                return RedirectToAction(nameof(Index));
+            }
+
             if (rolesToAdd.Count > 0)
             {
                 var addResult = await userManager.AddToRolesAsync(user, rolesToAdd);
@@ -122,6 +131,7 @@ namespace DemoMVC1.Controllers
                 }
             }
 
+            await transaction.CommitAsync();
             TempData["RoleMessage"] =
                 $"Đã cập nhật role cho '{user.Email ?? user.UserName}'.";
             return RedirectToAction(nameof(Index));

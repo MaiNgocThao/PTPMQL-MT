@@ -331,14 +331,14 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
-        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.UsersManage)]
+        [Authorize(Roles = "Admin", Policy = PermissionCodes.Prefix + PermissionCodes.UsersManage)]
         public IActionResult Invite()
         {
             return View(new InviteUserViewModel());
         }
 
         [HttpPost]
-        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.UsersManage)]
+        [Authorize(Roles = "Admin", Policy = PermissionCodes.Prefix + PermissionCodes.UsersManage)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Invite(InviteUserViewModel model)
         {

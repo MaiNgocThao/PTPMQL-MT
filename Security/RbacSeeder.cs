@@ -2,6 +2,7 @@ using DemoMVC1.Data;
 using DemoMVC1.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace DemoMVC1.Security
 {
@@ -57,6 +58,7 @@ namespace DemoMVC1.Security
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
             var context = services.GetRequiredService<ApplicationDbContext>();
+            var configuration = services.GetRequiredService<IConfiguration>();
 
             await MigrateLegacyUserRoleAsync(roleManager, userManager);
             foreach (var roleName in FixedRoles)
@@ -70,7 +72,7 @@ namespace DemoMVC1.Security
             }
 
             await SeedPermissionsAsync(context, roleManager);
-            await EnsureAdminAsync(userManager);
+            await EnsureAdminAsync(userManager, configuration);
         }
 
         private static async Task MigrateLegacyUserRoleAsync(
@@ -160,12 +162,20 @@ namespace DemoMVC1.Security
         }
 
         private static async Task EnsureAdminAsync(
-            UserManager<IdentityUser> userManager)
+            UserManager<IdentityUser> userManager,
+            IConfiguration configuration)
         {
             const string adminEmail = "admin@demomvc1.local";
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
             {
+                var bootstrapPassword = configuration["Identity:BootstrapAdminPassword"];
+                if (string.IsNullOrWhiteSpace(bootstrapPassword))
+                {
+                    throw new InvalidOperationException(
+                        "Set Identity:BootstrapAdminPassword through a secret configuration provider before creating the bootstrap Admin account.");
+                }
+
                 adminUser = new IdentityUser
                 {
                     UserName = adminEmail,
@@ -175,7 +185,7 @@ namespace DemoMVC1.Security
 
                 var createResult = await userManager.CreateAsync(
                     adminUser,
-                    "Admin@123");
+                    bootstrapPassword);
                 EnsureSucceeded(createResult, "tạo tài khoản Admin");
             }
 

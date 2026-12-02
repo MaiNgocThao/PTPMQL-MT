@@ -1,0 +1,170 @@
+<script>
+    $(function () {
+        const $root = $("#academic-crud");
+        if (!$root.length) {
+            return;
+        }
+
+        const $search = $("#academic-search");
+        const $pageSize = $("#academic-page-size");
+        const $list = $("#academic-list-container");
+        const $loading = $("#academic-list-loading");
+        const $error = $("#academic-list-error");
+        const $message = $("#academic-crud-message");
+        const $modal = $("#academic-modal");
+        const $modalContent = $("#academic-modal-content");
+        const modal = bootstrap.Modal.getOrCreateInstance($modal[0]);
+        let currentPage = Number($list.find(".academic-list-results").data("current-page")) || 1;
+        let activeListRequest;
+        let activeModalRequest;
+        let searchTimeout;
+
+        function showMessage(text, succeeded) {
+            $message.text(text)
+                .removeClass("d-none alert-success alert-danger")
+                .addClass(succeeded ? "alert-success" : "alert-danger");
+        }
+
+        function loadList(page) {
+            if (activeListRequest) {
+                activeListRequest.abort();
+            }
+
+            $loading.removeClass("d-none");
+            $error.addClass("d-none").text("");
+            const request = $.ajax({
+                url: $root.data("list-url"),
+                method: "GET",
+                dataType: "html",
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                data: {
+                    searchTerm: $search.val(),
+                    page: page,
+                    pageSize: $pageSize.val()
+                }
+            });
+            activeListRequest = request;
+
+            request.done(function (html) {
+                $list.html(html);
+                currentPage = Number($list.find(".academic-list-results").data("current-page")) || 1;
+            }).fail(function (_xhr, status) {
+                if (status !== "abort") {
+                    $error.text("Không thể tải danh sách. Vui lòng thử lại.")
+                        .removeClass("d-none");
+                }
+            }).always(function () {
+                if (activeListRequest === request) {
+                    activeListRequest = null;
+                    $loading.addClass("d-none");
+                }
+            });
+        }
+
+        function openModal(url) {
+            if (activeModalRequest) {
+                activeModalRequest.abort();
+            }
+
+            $modalContent.html('<div class="modal-body text-center" role="status">Đang tải...</div>');
+            modal.show();
+            const request = $.ajax({
+                url: url,
+                method: "GET",
+                dataType: "html",
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+            activeModalRequest = request;
+
+            request.done(function (html) {
+                if (activeModalRequest === request) {
+                    $modalContent.html(html);
+                    $.validator.unobtrusive.parse($modalContent);
+                }
+            }).fail(function (_xhr, status) {
+                if (status !== "abort" && activeModalRequest === request) {
+                    $modalContent.html(
+                        '<div class="modal-body"><div class="alert alert-danger mb-0">Không thể tải nội dung. Vui lòng thử lại.</div></div>'
+                    );
+                }
+            }).always(function () {
+                if (activeModalRequest === request) {
+                    activeModalRequest = null;
+                }
+            });
+        }
+
+        $(document).on("click", "[data-academic-modal-url]", function (event) {
+            event.preventDefault();
+            $message.addClass("d-none");
+            openModal($(this).attr("data-academic-modal-url"));
+        });
+
+        $modalContent.on("submit", ".academic-ajax-form, .academic-delete-form", function (event) {
+            event.preventDefault();
+            const $form = $(this);
+            if ($form.data("validator") && !$form.valid()) {
+                return;
+            }
+
+            const $button = $form.find('[type="submit"]');
+            const oldText = $button.text();
+            $button.prop("disabled", true).text("Đang xử lý...");
+            $.ajax({
+                url: $form.attr("action"),
+                method: $form.attr("method") || "POST",
+                data: $form.serialize(),
+                dataType: "json"
+            }).done(function (result) {
+                modal.hide();
+                showMessage(result.message || "Đã lưu thay đổi.", true);
+                loadList(currentPage);
+            }).fail(function (xhr) {
+                if (xhr.status === 422 && xhr.responseText) {
+                    $modalContent.html(xhr.responseText);
+                    $.validator.unobtrusive.parse($modalContent);
+                    return;
+                }
+
+                const message = xhr.responseJSON && xhr.responseJSON.message;
+                if (xhr.status === 409 && message) {
+                    $modalContent.find(".academic-server-error")
+                        .text(message).removeClass("d-none");
+                    return;
+                }
+                showMessage(message || "Không thể hoàn tất thao tác. Vui lòng thử lại.", false);
+            }).always(function () {
+                $button.prop("disabled", false).text(oldText);
+            });
+        });
+
+        $("#academic-search-button").on("click", function () {
+            loadList(1);
+        });
+        $("#academic-clear-search-button").on("click", function () {
+            $search.val("");
+            loadList(1);
+            $search.trigger("focus");
+        });
+        $search.on("input", function () {
+            window.clearTimeout(searchTimeout);
+            searchTimeout = window.setTimeout(function () { loadList(1); }, 350);
+        });
+        $search.on("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                window.clearTimeout(searchTimeout);
+                loadList(1);
+            }
+        });
+        $pageSize.on("change", function () { loadList(1); });
+        $list.on("click", ".academic-page-link", function (event) {
+            event.preventDefault();
+            const $item = $(this).closest(".page-item");
+            if ($item.hasClass("disabled") || $item.hasClass("active")) {
+                return;
+            }
+            loadList(Number($(this).data("page")));
+        });
+    });
+</script>

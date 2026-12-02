@@ -9,25 +9,80 @@ using Microsoft.EntityFrameworkCore;
 namespace DemoMVC1.Controllers;
 
 [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ClassesManage)]
-public class CourseClassController(ApplicationDbContext context) : Controller
+public class CourseClassController(ApplicationDbContext context) : AcademicAjaxController
 {
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        string? searchTerm,
+        int page = 1,
+        int pageSize = 10)
     {
-        return View(await context.CourseClasses
+        page = Math.Max(page, 1);
+        pageSize = pageSize is 5 or 10 or 20 or 50 ? pageSize : 10;
+        searchTerm = searchTerm?.Trim();
+        var query = context.CourseClasses
             .AsNoTracking()
             .Include(courseClass => courseClass.Course)
-            .OrderBy(courseClass => courseClass.AcademicYear)
-            .ThenBy(courseClass => courseClass.Semester)
-            .ThenBy(courseClass => courseClass.ClassCode)
-            .ToListAsync());
+            .AsQueryable();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var pattern = SearchPattern(searchTerm);
+            query = query.Where(courseClass =>
+                EF.Functions.Like(courseClass.ClassCode, pattern, "\\") ||
+                EF.Functions.Like(courseClass.AcademicYear, pattern, "\\") ||
+                EF.Functions.Like(courseClass.Course.CourseCode, pattern, "\\") ||
+                EF.Functions.Like(courseClass.Course.CourseName, pattern, "\\"));
+        }
+
+        var totalCount = await query.CountAsync();
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+        var model = new PagedListViewModel<CourseClass>
+        {
+            Items = await query.OrderBy(courseClass => courseClass.AcademicYear)
+                .ThenBy(courseClass => courseClass.Semester)
+                .ThenBy(courseClass => courseClass.ClassCode)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(),
+            SearchTerm = searchTerm,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+        return IsAjaxRequest ? PartialView("_List", model) : View(model);
     }
 
     [HttpGet]
     public async Task<IActionResult> Create()
     {
         await LoadCoursesAsync();
-        return View(new CourseClass());
+        var model = new CourseClass();
+        return IsAjaxRequest ? PartialView("_FormModal", model) : View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var courseClass = await context.CourseClasses
+            .AsNoTracking()
+            .Include(item => item.Course)
+            .FirstOrDefaultAsync(item => item.ClassId == id);
+        return courseClass == null
+            ? NotFound()
+            : PartialView("_DetailsModal", courseClass);
+    }
+
+    [HttpGet, ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmation(int id)
+    {
+        var courseClass = await context.CourseClasses
+            .AsNoTracking()
+            .Include(item => item.Course)
+            .FirstOrDefaultAsync(item => item.ClassId == id);
+        return courseClass == null
+            ? NotFound()
+            : PartialView("_DeleteModal", courseClass);
     }
 
     [HttpPost]
@@ -51,12 +106,12 @@ public class CourseClassController(ApplicationDbContext context) : Controller
         if (!ModelState.IsValid)
         {
             await LoadCoursesAsync(courseClass.CourseId);
-            return View(courseClass);
+            return InvalidForm(courseClass);
         }
 
         context.CourseClasses.Add(courseClass);
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return SaveSucceeded("Đã thêm lớp học phần.");
     }
 
     [HttpGet]
@@ -74,7 +129,7 @@ public class CourseClassController(ApplicationDbContext context) : Controller
         }
 
         await LoadCoursesAsync(courseClass.CourseId);
-        return View(courseClass);
+        return IsAjaxRequest ? PartialView("_FormModal", courseClass) : View(courseClass);
     }
 
     [HttpPost]
@@ -105,7 +160,7 @@ public class CourseClassController(ApplicationDbContext context) : Controller
         if (!ModelState.IsValid)
         {
             await LoadCoursesAsync(model.CourseId);
-            return View(model);
+            return InvalidForm(model);
         }
 
         var courseClass = await context.CourseClasses.FindAsync(id);
@@ -119,7 +174,7 @@ public class CourseClassController(ApplicationDbContext context) : Controller
         courseClass.AcademicYear = model.AcademicYear;
         courseClass.Semester = model.Semester;
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return SaveSucceeded("Đã cập nhật lớp học phần.");
     }
 
     [HttpPost]
@@ -139,14 +194,15 @@ public class CourseClassController(ApplicationDbContext context) : Controller
             await context.ExamSchedules.AnyAsync(item => item.ClassId == id);
         if (hasDependents)
         {
-            TempData["CourseClassError"] =
+            const string error =
                 "Không thể xóa lớp đang có sinh viên, giảng viên, điểm hoặc lịch thi.";
-            return RedirectToAction(nameof(Index));
+            TempData["CourseClassError"] = error;
+            return ConflictResponse(error);
         }
 
         context.CourseClasses.Remove(courseClass);
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return DeleteSucceeded("Đã xóa lớp học phần.");
     }
 
     private async Task LoadCoursesAsync(int? selectedCourseId = null)

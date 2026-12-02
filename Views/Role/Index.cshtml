@@ -2,11 +2,10 @@
 
 @{
     ViewData["Title"] = "Quản lý role";
-    var users = ViewBag.Users as IReadOnlyList<Microsoft.AspNetCore.Identity.IdentityUser>
-        ?? [];
 }
 
 <h1>Quản lý role</h1>
+<p><a asp-controller="UserManagement" asp-action="Index" class="btn btn-outline-primary">Quản lý tài khoản và gán role</a></p>
 
 @if (TempData["RoleMessage"] != null)
 {
@@ -36,33 +35,6 @@
                            asp-action="ManageRole"
                            asp-route-roleId="@role.Id"
                            class="btn btn-sm btn-outline-primary">Gán Permission</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
-
-<h2 class="fs-4 mt-4">Gán role cho người dùng</h2>
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Email</th>
-                <th>Tên đăng nhập</th>
-                <th>Thao tác</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var user in users)
-            {
-                <tr>
-                    <td>@user.Email</td>
-                    <td>@user.UserName</td>
-                    <td>
-                        <a asp-action="ManageUserRoles"
-                           asp-route-userId="@user.Id"
-                           class="btn btn-sm btn-outline-secondary">Quản lý role</a>
                     </td>
                 </tr>
             }

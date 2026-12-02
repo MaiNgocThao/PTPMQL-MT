@@ -1,0 +1,10 @@
+@model DemoMVC1.Models.Course
+<div class="modal-header"><h2 class="modal-title fs-5">Xác nhận xóa môn học</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<form asp-action="Delete" asp-route-id="@Model.CourseId" method="post" class="academic-delete-form">
+    @Html.AntiForgeryToken()
+    <div class="modal-body">
+        <p>Bạn có chắc muốn xóa <strong>@Model.CourseCode - @Model.CourseName</strong>?</p>
+        <div class="alert alert-danger d-none academic-server-error" role="alert"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-danger">Xóa</button></div>
+</form>

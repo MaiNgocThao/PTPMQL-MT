@@ -9,24 +9,77 @@ using Microsoft.EntityFrameworkCore;
 namespace DemoMVC1.Controllers;
 
 [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ExamsManage)]
-public class ExamScheduleController(ApplicationDbContext context) : Controller
+public class ExamScheduleController(ApplicationDbContext context) : AcademicAjaxController
 {
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        string? searchTerm,
+        int page = 1,
+        int pageSize = 10)
     {
-        return View(await context.ExamSchedules
+        page = Math.Max(page, 1);
+        pageSize = pageSize is 5 or 10 or 20 or 50 ? pageSize : 10;
+        searchTerm = searchTerm?.Trim();
+        var query = context.ExamSchedules
             .AsNoTracking()
             .Include(exam => exam.CourseClass)
                 .ThenInclude(courseClass => courseClass.Course)
-            .OrderBy(exam => exam.StartsAt)
-            .ToListAsync());
+            .AsQueryable();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var pattern = SearchPattern(searchTerm);
+            query = query.Where(exam =>
+                EF.Functions.Like(exam.ExamName, pattern, "\\") ||
+                EF.Functions.Like(exam.Room, pattern, "\\") ||
+                EF.Functions.Like(exam.CourseClass.ClassCode, pattern, "\\") ||
+                EF.Functions.Like(exam.CourseClass.Course.CourseName, pattern, "\\"));
+        }
+
+        var totalCount = await query.CountAsync();
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+        var model = new PagedListViewModel<ExamSchedule>
+        {
+            Items = await query.OrderBy(exam => exam.StartsAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(),
+            SearchTerm = searchTerm,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+        return IsAjaxRequest ? PartialView("_List", model) : View(model);
     }
 
     [HttpGet]
     public async Task<IActionResult> Create()
     {
         await LoadClassesAsync();
-        return View(new ExamSchedule());
+        var model = new ExamSchedule();
+        return IsAjaxRequest ? PartialView("_FormModal", model) : View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var exam = await context.ExamSchedules
+            .AsNoTracking()
+            .Include(item => item.CourseClass)
+                .ThenInclude(item => item.Course)
+            .FirstOrDefaultAsync(item => item.ExamScheduleId == id);
+        return exam == null ? NotFound() : PartialView("_DetailsModal", exam);
+    }
+
+    [HttpGet, ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmation(int id)
+    {
+        var exam = await context.ExamSchedules
+            .AsNoTracking()
+            .Include(item => item.CourseClass)
+                .ThenInclude(item => item.Course)
+            .FirstOrDefaultAsync(item => item.ExamScheduleId == id);
+        return exam == null ? NotFound() : PartialView("_DeleteModal", exam);
     }
 
     [HttpPost]
@@ -44,12 +97,12 @@ public class ExamScheduleController(ApplicationDbContext context) : Controller
         if (!ModelState.IsValid)
         {
             await LoadClassesAsync(exam.ClassId);
-            return View(exam);
+            return InvalidForm(exam);
         }
 
         context.ExamSchedules.Add(exam);
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return SaveSucceeded("Đã thêm lịch thi.");
     }
 
     [HttpGet]
@@ -67,7 +120,7 @@ public class ExamScheduleController(ApplicationDbContext context) : Controller
         }
 
         await LoadClassesAsync(exam.ClassId);
-        return View(exam);
+        return IsAjaxRequest ? PartialView("_FormModal", exam) : View(exam);
     }
 
     [HttpPost]
@@ -91,7 +144,7 @@ public class ExamScheduleController(ApplicationDbContext context) : Controller
         if (!ModelState.IsValid)
         {
             await LoadClassesAsync(model.ClassId);
-            return View(model);
+            return InvalidForm(model);
         }
 
         var exam = await context.ExamSchedules.FindAsync(id);
@@ -105,7 +158,7 @@ public class ExamScheduleController(ApplicationDbContext context) : Controller
         exam.StartsAt = model.StartsAt;
         exam.Room = model.Room;
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return SaveSucceeded("Đã cập nhật lịch thi.");
     }
 
     [HttpPost]
@@ -120,7 +173,7 @@ public class ExamScheduleController(ApplicationDbContext context) : Controller
 
         context.ExamSchedules.Remove(exam);
         await context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return DeleteSucceeded("Đã xóa lịch thi.");
     }
 
     private async Task LoadClassesAsync(int? selectedClassId = null)
