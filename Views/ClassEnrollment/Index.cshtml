@@ -1,0 +1,37 @@
+@model IReadOnlyList<DemoMVC1.Models.ClassEnrollment>
+
+@{
+    ViewData["Title"] = "Ghi danh lớp";
+}
+
+<h1>Ghi danh sinh viên</h1>
+@if (ViewBag.EnrollmentError != null)
+{
+    <div class="alert alert-warning">@ViewBag.EnrollmentError</div>
+}
+<p><a asp-action="Create" class="btn btn-primary">Ghi danh sinh viên</a></p>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Lớp</th><th>Môn học</th><th>Mã sinh viên</th><th>Họ tên</th><th>Ngày ghi danh</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var enrollment in Model)
+        {
+            <tr>
+                <td>@enrollment.CourseClass.ClassCode</td>
+                <td>@enrollment.CourseClass.Course.CourseName</td>
+                <td>@enrollment.StudentCode</td>
+                <td>@enrollment.Student.FullName</td>
+                <td>@enrollment.EnrolledAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                <td>
+                    <form asp-action="Delete" method="post" onsubmit="return confirm('Bỏ ghi danh sinh viên này?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="classId" value="@enrollment.ClassId" />
+                        <input type="hidden" name="studentCode" value="@enrollment.StudentCode" />
+                        <button class="btn btn-sm btn-outline-danger">Bỏ ghi danh</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

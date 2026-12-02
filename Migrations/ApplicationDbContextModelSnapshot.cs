@@ -17,6 +17,113 @@ namespace DemoMVC1.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("DemoMVC1.Models.ClassEnrollment", b =>
+                {
+                    b.Property<int>("ClassId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StudentCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ClassId", "StudentCode");
+
+                    b.HasIndex("StudentCode");
+
+                    b.ToTable("ClassEnrollments");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.Course", b =>
+                {
+                    b.Property<int>("CourseId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CourseCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CourseName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("CourseId");
+
+                    b.HasIndex("CourseCode")
+                        .IsUnique();
+
+                    b.ToTable("Courses");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.CourseClass", b =>
+                {
+                    b.Property<int>("ClassId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClassCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Semester")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ClassId");
+
+                    b.HasIndex("ClassCode")
+                        .IsUnique();
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("CourseClasses");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.ExamSchedule", b =>
+                {
+                    b.Property<int>("ExamScheduleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ExamName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Room")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ExamScheduleId");
+
+                    b.HasIndex("ClassId");
+
+                    b.ToTable("ExamSchedules");
+                });
+
             modelBuilder.Entity("DemoMVC1.Models.Faculty", b =>
                 {
                     b.Property<int>("FacultyId")
@@ -93,6 +200,21 @@ namespace DemoMVC1.Migrations
                             FacultyId = 12,
                             FacultyName = "Khoa Dầu khí"
                         });
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.LecturerAssignment", b =>
+                {
+                    b.Property<int>("ClassId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LecturerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ClassId", "LecturerUserId");
+
+                    b.HasIndex("LecturerUserId");
+
+                    b.ToTable("LecturerAssignments");
                 });
 
             modelBuilder.Entity("DemoMVC1.Models.Permission", b =>
@@ -182,6 +304,9 @@ namespace DemoMVC1.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ClassId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("Score")
                         .HasColumnType("REAL");
 
@@ -194,6 +319,11 @@ namespace DemoMVC1.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("StudentCode");
+
+                    b.HasIndex("ClassId", "StudentCode")
+                        .IsUnique();
 
                     b.ToTable("StudentScores");
                 });
@@ -390,6 +520,66 @@ namespace DemoMVC1.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DemoMVC1.Models.ClassEnrollment", b =>
+                {
+                    b.HasOne("DemoMVC1.Models.CourseClass", "CourseClass")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DemoMVC1.Models.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CourseClass");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.CourseClass", b =>
+                {
+                    b.HasOne("DemoMVC1.Models.Course", "Course")
+                        .WithMany("Classes")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.ExamSchedule", b =>
+                {
+                    b.HasOne("DemoMVC1.Models.CourseClass", "CourseClass")
+                        .WithMany("ExamSchedules")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CourseClass");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.LecturerAssignment", b =>
+                {
+                    b.HasOne("DemoMVC1.Models.CourseClass", "CourseClass")
+                        .WithMany("LecturerAssignments")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Lecturer")
+                        .WithMany()
+                        .HasForeignKey("LecturerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CourseClass");
+
+                    b.Navigation("Lecturer");
+                });
+
             modelBuilder.Entity("DemoMVC1.Models.RolePermission", b =>
                 {
                     b.HasOne("DemoMVC1.Models.Permission", "Permission")
@@ -421,6 +611,20 @@ namespace DemoMVC1.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Faculty");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.StudentScore", b =>
+                {
+                    b.HasOne("DemoMVC1.Models.CourseClass", null)
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DemoMVC1.Models.Student", null)
+                        .WithMany()
+                        .HasForeignKey("StudentCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -472,6 +676,20 @@ namespace DemoMVC1.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.Course", b =>
+                {
+                    b.Navigation("Classes");
+                });
+
+            modelBuilder.Entity("DemoMVC1.Models.CourseClass", b =>
+                {
+                    b.Navigation("Enrollments");
+
+                    b.Navigation("ExamSchedules");
+
+                    b.Navigation("LecturerAssignments");
                 });
 
             modelBuilder.Entity("DemoMVC1.Models.Faculty", b =>

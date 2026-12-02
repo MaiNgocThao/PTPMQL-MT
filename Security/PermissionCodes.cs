@@ -12,6 +12,7 @@ namespace DemoMVC1.Security
             UsersManage,
             RolesManage,
             PermissionsManage,
+            LecturerAssignmentsManage,
             StudentsRead,
             StudentsCreate,
             StudentsUpdate,
@@ -43,6 +44,7 @@ namespace DemoMVC1.Security
         public const string UsersManage = "users.manage";
         public const string RolesManage = "roles.manage";
         public const string PermissionsManage = "permissions.manage";
+        public const string LecturerAssignmentsManage = "lecturer-assignments.manage";
 
         public const string StudentsRead = "students.read";
         public const string StudentsCreate = "students.create";

@@ -1,0 +1,35 @@
+@model IReadOnlyList<DemoMVC1.Models.Course>
+
+@{
+    ViewData["Title"] = "Môn học";
+}
+
+<h1>Môn học</h1>
+@if (TempData["CourseError"] != null)
+{
+    <div class="alert alert-warning">@TempData["CourseError"]</div>
+}
+<p><a asp-action="Create" class="btn btn-primary">Thêm môn học</a></p>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Mã môn</th><th>Tên môn</th><th>Số tín chỉ</th><th>Thao tác</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var course in Model)
+        {
+            <tr>
+                <td>@course.CourseCode</td>
+                <td>@course.CourseName</td>
+                <td>@course.Credits</td>
+                <td class="text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@course.CourseId" class="btn btn-sm btn-outline-primary">Sửa</a>
+                    <form asp-action="Delete" asp-route-id="@course.CourseId" method="post" class="d-inline"
+                          onsubmit="return confirm('Xóa môn học này?');">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

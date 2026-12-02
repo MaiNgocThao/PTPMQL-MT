@@ -1,0 +1,28 @@
+@model DemoMVC1.Models.Course
+
+@{
+    ViewData["Title"] = "Thêm môn học";
+}
+
+<h1>Thêm môn học</h1>
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="CourseCode" class="form-label">Mã môn</label>
+        <input asp-for="CourseCode" class="form-control" />
+        <span asp-validation-for="CourseCode" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CourseName" class="form-label">Tên môn</label>
+        <input asp-for="CourseName" class="form-control" />
+        <span asp-validation-for="CourseName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Credits" class="form-label">Số tín chỉ</label>
+        <input asp-for="Credits" class="form-control" />
+        <span asp-validation-for="Credits" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

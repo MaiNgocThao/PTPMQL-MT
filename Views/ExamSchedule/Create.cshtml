@@ -1,0 +1,33 @@
+@model DemoMVC1.Models.ExamSchedule
+
+@{
+    ViewData["Title"] = "Thêm lịch thi";
+}
+
+<h1>Thêm lịch thi</h1>
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="ClassId" class="form-label">Lớp học phần</label>
+        <select asp-for="ClassId" asp-items="ViewBag.Classes" class="form-select"><option value="">-- Chọn lớp --</option></select>
+        <span asp-validation-for="ClassId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ExamName" class="form-label">Tên kỳ thi</label>
+        <input asp-for="ExamName" class="form-control" />
+        <span asp-validation-for="ExamName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="StartsAt" class="form-label">Thời gian</label>
+        <input asp-for="StartsAt" type="datetime-local" class="form-control" />
+        <span asp-validation-for="StartsAt" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Room" class="form-label">Phòng thi</label>
+        <input asp-for="Room" class="form-control" />
+        <span asp-validation-for="Room" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

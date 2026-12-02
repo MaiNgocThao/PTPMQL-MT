@@ -480,6 +480,20 @@ namespace DemoMVC1.Controllers
                 return StudentNotFound("Không tìm thấy sinh viên.");
             }
 
+            var hasAcademicRecords =
+                await _context.ClassEnrollments.AnyAsync(
+                    enrollment => enrollment.StudentCode == studentCode) ||
+                await _context.StudentScores.AnyAsync(
+                    score => score.StudentCode == studentCode);
+            if (hasAcademicRecords)
+            {
+                const string message =
+                    "Không thể xóa sinh viên đang có ghi danh hoặc điểm; hãy xử lý các dữ liệu học vụ trước.";
+                return IsAjaxRequest()
+                    ? Conflict(new { message })
+                    : Conflict(message);
+            }
+
             var deletedEmail = student.Email;
             var deletedName = student.FullName;
             _context.Students.Remove(student);

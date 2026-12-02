@@ -1,0 +1,34 @@
+@model DemoMVC1.Models.AcademicReportViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo học vụ";
+}
+
+<h1>Báo cáo học vụ</h1>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card card-body"><strong>Môn học</strong><span>@Model.CourseCount</span></div></div>
+    <div class="col-md-3"><div class="card card-body"><strong>Lớp học phần</strong><span>@Model.ClassCount</span></div></div>
+    <div class="col-md-3"><div class="card card-body"><strong>Lượt ghi danh</strong><span>@Model.EnrollmentCount</span></div></div>
+    <div class="col-md-3"><div class="card card-body"><strong>Bản ghi điểm</strong><span>@Model.ScoreCount</span></div></div>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Lớp</th><th>Môn học</th><th>Năm học</th><th>Học kỳ</th><th>Ghi danh</th><th>Số điểm</th><th>Điểm trung bình</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Classes)
+            {
+                <tr>
+                    <td>@item.ClassCode</td>
+                    <td>@item.CourseName</td>
+                    <td>@item.AcademicYear</td>
+                    <td>@item.Semester</td>
+                    <td>@item.EnrollmentCount</td>
+                    <td>@item.ScoreCount</td>
+                    <td>@(item.AverageScore?.ToString("F2") ?? "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

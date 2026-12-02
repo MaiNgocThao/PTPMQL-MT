@@ -1,0 +1,40 @@
+@model DemoMVC1.Models.StudentPortalViewModel
+
+@{
+    ViewData["Title"] = "Lịch thi của tôi";
+}
+
+<h1>Lịch thi của tôi</h1>
+
+@if (Model.Student == null)
+{
+    <div class="alert alert-info">@Model.LinkMessage</div>
+}
+else if (Model.Exams.Count == 0)
+{
+    <div class="alert alert-info">Chưa có lịch thi cho các lớp bạn đã ghi danh.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr><th>Môn học</th><th>Lớp</th><th>Kỳ thi</th><th>Thời gian</th><th>Phòng</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var exam in Model.Exams)
+                {
+                    <tr>
+                        <td>@exam.CourseClass.Course.CourseName</td>
+                        <td>@exam.CourseClass.ClassCode</td>
+                        <td>@exam.ExamName</td>
+                        <td>@exam.StartsAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@exam.Room</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Quay lại hồ sơ</a>

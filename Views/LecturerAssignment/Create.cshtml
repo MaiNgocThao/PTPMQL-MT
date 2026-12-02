@@ -1,0 +1,23 @@
+@model DemoMVC1.Models.LecturerAssignmentViewModel
+
+@{
+    ViewData["Title"] = "Phân công giảng viên";
+}
+
+<h1>Phân công giảng viên vào lớp</h1>
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="ClassId" class="form-label">Lớp học phần</label>
+        <select asp-for="ClassId" asp-items="ViewBag.Classes" class="form-select"><option value="">-- Chọn lớp --</option></select>
+        <span asp-validation-for="ClassId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="LecturerUserId" class="form-label">Giảng viên</label>
+        <select asp-for="LecturerUserId" asp-items="ViewBag.Lecturers" class="form-select"><option value="">-- Chọn giảng viên --</option></select>
+        <span asp-validation-for="LecturerUserId" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Gán giảng viên</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

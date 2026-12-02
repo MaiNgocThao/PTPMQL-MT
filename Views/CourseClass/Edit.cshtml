@@ -1,0 +1,34 @@
+@model DemoMVC1.Models.CourseClass
+
+@{
+    ViewData["Title"] = "Sửa lớp học phần";
+}
+
+<h1>Sửa lớp học phần</h1>
+<form asp-action="Edit" asp-route-id="@Model.ClassId" method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="ClassId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="ClassCode" class="form-label">Mã lớp</label>
+        <input asp-for="ClassCode" class="form-control" />
+        <span asp-validation-for="ClassCode" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CourseId" class="form-label">Môn học</label>
+        <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select"><option value="">-- Chọn môn học --</option></select>
+        <span asp-validation-for="CourseId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AcademicYear" class="form-label">Năm học</label>
+        <input asp-for="AcademicYear" class="form-control" />
+        <span asp-validation-for="AcademicYear" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Semester" class="form-label">Học kỳ</label>
+        <input asp-for="Semester" class="form-control" />
+        <span asp-validation-for="Semester" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Lưu thay đổi</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

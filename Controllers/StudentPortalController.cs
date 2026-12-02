@@ -57,6 +57,36 @@ public class StudentPortalController(
         });
     }
 
+    [HttpGet]
+    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ExamsReadSelf)]
+    public async Task<IActionResult> Exams()
+    {
+        var (user, student, outcome) = await GetCurrentStudentAsync();
+        if (user == null)
+        {
+            return Challenge();
+        }
+
+        var exams = student == null
+            ? []
+            : await context.ExamSchedules
+                .AsNoTracking()
+                .Where(exam => context.ClassEnrollments.Any(enrollment =>
+                    enrollment.ClassId == exam.ClassId &&
+                    enrollment.StudentCode == student.StudentCode))
+                .Include(exam => exam.CourseClass)
+                    .ThenInclude(courseClass => courseClass.Course)
+                .OrderBy(exam => exam.StartsAt)
+                .ToListAsync();
+
+        return View(new StudentPortalViewModel
+        {
+            Student = student,
+            Exams = exams,
+            LinkMessage = GetLinkMessage(outcome)
+        });
+    }
+
     private async Task<(IdentityUser? User, Student? Student, StudentIdentityLinkOutcome Outcome)>
         GetCurrentStudentAsync()
     {

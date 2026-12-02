@@ -11,6 +11,11 @@ namespace DemoMVC1.Data
     {
         public DbSet<Student> Students { get; set; } = default!;
         public DbSet<StudentScore> StudentScores { get; set; } = default!;
+        public DbSet<Course> Courses { get; set; } = default!;
+        public DbSet<CourseClass> CourseClasses { get; set; } = default!;
+        public DbSet<ClassEnrollment> ClassEnrollments { get; set; } = default!;
+        public DbSet<LecturerAssignment> LecturerAssignments { get; set; } = default!;
+        public DbSet<ExamSchedule> ExamSchedules { get; set; } = default!;
 
         private DbSet<Product> product = default!;
 
@@ -70,6 +75,80 @@ namespace DemoMVC1.Data
                 .WithMany()
                 .HasForeignKey(student => student.IdentityUserId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Course>()
+                .HasIndex(course => course.CourseCode)
+                .IsUnique();
+
+            modelBuilder.Entity<CourseClass>()
+                .HasIndex(courseClass => courseClass.ClassCode)
+                .IsUnique();
+
+            modelBuilder.Entity<CourseClass>()
+                .HasOne(courseClass => courseClass.Course)
+                .WithMany(course => course.Classes)
+                .HasForeignKey(courseClass => courseClass.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ClassEnrollment>()
+                .HasKey(enrollment => new
+                {
+                    enrollment.ClassId,
+                    enrollment.StudentCode
+                });
+
+            modelBuilder.Entity<ClassEnrollment>()
+                .HasOne(enrollment => enrollment.CourseClass)
+                .WithMany(courseClass => courseClass.Enrollments)
+                .HasForeignKey(enrollment => enrollment.ClassId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ClassEnrollment>()
+                .HasOne(enrollment => enrollment.Student)
+                .WithMany()
+                .HasForeignKey(enrollment => enrollment.StudentCode)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<LecturerAssignment>()
+                .HasKey(assignment => new
+                {
+                    assignment.ClassId,
+                    assignment.LecturerUserId
+                });
+
+            modelBuilder.Entity<LecturerAssignment>()
+                .HasOne(assignment => assignment.CourseClass)
+                .WithMany(courseClass => courseClass.LecturerAssignments)
+                .HasForeignKey(assignment => assignment.ClassId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<LecturerAssignment>()
+                .HasOne(assignment => assignment.Lecturer)
+                .WithMany()
+                .HasForeignKey(assignment => assignment.LecturerUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ExamSchedule>()
+                .HasOne(exam => exam.CourseClass)
+                .WithMany(courseClass => courseClass.ExamSchedules)
+                .HasForeignKey(exam => exam.ClassId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<StudentScore>()
+                .HasOne(score => score.Student)
+                .WithMany()
+                .HasForeignKey(score => score.StudentCode)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StudentScore>()
+                .HasOne(score => score.CourseClass)
+                .WithMany()
+                .HasForeignKey(score => score.ClassId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StudentScore>()
+                .HasIndex(score => new { score.ClassId, score.StudentCode })
+                .IsUnique();
 
             // Thêm dữ liệu mẫu cho bảng Faculty
             modelBuilder.Entity<Faculty>().HasData(

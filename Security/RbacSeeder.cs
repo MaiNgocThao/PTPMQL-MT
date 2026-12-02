@@ -25,6 +25,7 @@ namespace DemoMVC1.Security
             new(PermissionCodes.UsersManage, "Quản lý tài khoản", ["Admin"]),
             new(PermissionCodes.RolesManage, "Quản lý vai trò", ["Admin"]),
             new(PermissionCodes.PermissionsManage, "Quản lý quyền", ["Admin"]),
+            new(PermissionCodes.LecturerAssignmentsManage, "Phân công giảng viên", ["Admin", "AcademicStaff"]),
             new(PermissionCodes.StudentsRead, "Xem danh sách sinh viên", ["Admin", "AcademicStaff"]),
             new(PermissionCodes.StudentsCreate, "Thêm sinh viên", ["Admin", "AcademicStaff"]),
             new(PermissionCodes.StudentsUpdate, "Cập nhật sinh viên", ["Admin", "AcademicStaff"]),

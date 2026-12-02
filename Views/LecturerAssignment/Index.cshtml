@@ -1,0 +1,31 @@
+@model IReadOnlyList<DemoMVC1.Models.LecturerAssignment>
+
+@{
+    ViewData["Title"] = "Phân công giảng viên";
+}
+
+<h1>Phân công giảng viên theo lớp</h1>
+<p><a asp-action="Create" class="btn btn-primary">Thêm phân công</a></p>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Lớp</th><th>Môn học</th><th>Giảng viên</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var assignment in Model)
+        {
+            <tr>
+                <td>@assignment.CourseClass.ClassCode</td>
+                <td>@assignment.CourseClass.Course.CourseName</td>
+                <td>@assignment.Lecturer.Email</td>
+                <td>
+                    <form asp-action="Delete" method="post" onsubmit="return confirm('Gỡ phân công này?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="classId" value="@assignment.ClassId" />
+                        <input type="hidden" name="lecturerUserId" value="@assignment.LecturerUserId" />
+                        <button class="btn btn-sm btn-outline-danger">Gỡ</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

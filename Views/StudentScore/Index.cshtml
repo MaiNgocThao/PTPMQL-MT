@@ -1,0 +1,57 @@
+@model IReadOnlyList<DemoMVC1.Models.StudentScore>
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+
+@{
+    ViewData["Title"] = "Quản lý điểm";
+    var canCreate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix + DemoMVC1.Security.PermissionCodes.GradesCreate)).Succeeded;
+    var canUpdate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix + DemoMVC1.Security.PermissionCodes.GradesUpdate)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix + DemoMVC1.Security.PermissionCodes.GradesDelete)).Succeeded;
+}
+
+<h1>Quản lý điểm</h1>
+@if (canCreate)
+{
+    <p><a asp-action="Create" class="btn btn-primary">Nhập điểm</a></p>
+}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Mã sinh viên</th><th>Họ tên</th><th>Lớp học phần</th><th>Môn học</th><th>Điểm</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var score in Model)
+            {
+                <tr>
+                    <td>@score.StudentCode</td>
+                    <td>@score.Student.FullName</td>
+                    <td>@(score.CourseClass?.ClassCode ?? "Dữ liệu cũ")</td>
+                    <td>@score.Subject</td>
+                    <td>@score.Score</td>
+                    <td class="text-nowrap">
+                        @if (canUpdate)
+                        {
+                            <a asp-action="Edit" asp-route-id="@score.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                        }
+                        @if (canDelete)
+                        {
+                            <form asp-action="Delete" asp-route-id="@score.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa điểm này?');">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
