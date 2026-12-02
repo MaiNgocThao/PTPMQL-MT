@@ -1,4 +1,18 @@
 @model DemoMVC1.Models.FacultyListViewModel
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+
+@{
+    var canUpdate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.FacultiesUpdate)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.FacultiesDelete)).Succeeded;
+}
 
 <div class="faculty-list-results" data-current-page="@Model.Page">
 @if (Model.Faculties.Count == 0)
@@ -26,11 +40,14 @@ else
                             <button type="button"
                                     class="btn btn-sm btn-outline-secondary"
                                     data-faculty-modal-url="@Url.Action("Details", new { facultyId = faculty.FacultyId })">Chi tiết</button>
-                            @if (User.IsInRole("Admin"))
+                            @if (canUpdate)
                             {
                                 <button type="button"
                                         class="btn btn-sm btn-outline-primary"
                                         data-faculty-modal-url="@Url.Action("Edit", new { facultyId = faculty.FacultyId })">Sửa</button>
+                            }
+                            @if (canDelete)
+                            {
                                 <button type="button"
                                         class="btn btn-sm btn-outline-danger"
                                         data-faculty-modal-url="@Url.Action("Delete", new { facultyId = faculty.FacultyId })">Xóa</button>

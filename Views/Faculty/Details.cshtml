@@ -1,7 +1,13 @@
 @model DemoMVC1.Models.Faculty
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 
 @{
     ViewData["Title"] = "Chi tiết khoa";
+    var canUpdate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.FacultiesUpdate)).Succeeded;
 }
 
 <h1>Chi tiết khoa</h1>
@@ -11,7 +17,7 @@
     <dt class="col-sm-3">Tên khoa</dt>
     <dd class="col-sm-9">@Model.FacultyName</dd>
 </dl>
-@if (User.IsInRole("Admin"))
+@if (canUpdate)
 {
     <a asp-action="Edit" asp-route-facultyId="@Model.FacultyId" class="btn btn-primary">Sửa</a>
 }

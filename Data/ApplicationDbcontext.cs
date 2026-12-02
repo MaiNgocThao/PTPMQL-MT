@@ -25,10 +25,35 @@ namespace DemoMVC1.Data
         }
 
         public DbSet<Faculty> Faculties { get; set; } = default!;
+        public DbSet<Permission> Permissions { get; set; } = default!;
+        public DbSet<RolePermission> RolePermissions { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Permission>()
+                .HasIndex(permission => permission.Code)
+                .IsUnique();
+
+            modelBuilder.Entity<RolePermission>()
+                .HasKey(rolePermission => new
+                {
+                    rolePermission.RoleId,
+                    rolePermission.PermissionId
+                });
+
+            modelBuilder.Entity<RolePermission>()
+                .HasOne(rolePermission => rolePermission.Role)
+                .WithMany()
+                .HasForeignKey(rolePermission => rolePermission.RoleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<RolePermission>()
+                .HasOne(rolePermission => rolePermission.Permission)
+                .WithMany(permission => permission.RolePermissions)
+                .HasForeignKey(rolePermission => rolePermission.PermissionId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Student>()
                 .HasOne(student => student.Faculty)

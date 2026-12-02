@@ -8,10 +8,11 @@ using Microsoft.EntityFrameworkCore;
 using DemoMVC1.Data;
 using DemoMVC1.Models;
 using Microsoft.AspNetCore.Authorization;
+using DemoMVC1.Security;
 
 namespace DemoMVC1.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ProductsRead)]
     public class ProductController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -46,7 +47,7 @@ namespace DemoMVC1.Controllers
         }
 
         // GET: Product/Create
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ProductsCreate)]
         public IActionResult Create()
         {
             return View();
@@ -56,7 +57,7 @@ namespace DemoMVC1.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ProductsCreate)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("MaSanPham,TenSanPham,Gia")] Product product)
         {
@@ -70,7 +71,7 @@ namespace DemoMVC1.Controllers
         }
 
         // GET: Product/Edit/5
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ProductsUpdate)]
         public async Task<IActionResult> Edit(string id)
         {
             if (id == null)
@@ -90,7 +91,7 @@ namespace DemoMVC1.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ProductsUpdate)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, [Bind("MaSanPham,TenSanPham,Gia")] Product product)
         {
@@ -123,7 +124,7 @@ namespace DemoMVC1.Controllers
         }
 
         // GET: Product/Delete/5
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ProductsDelete)]
         public async Task<IActionResult> Delete(string id)
         {
             if (id == null)
@@ -143,7 +144,7 @@ namespace DemoMVC1.Controllers
 
         // POST: Product/Delete/5
         [HttpPost, ActionName("Delete")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.ProductsDelete)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {

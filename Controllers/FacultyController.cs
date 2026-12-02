@@ -4,10 +4,11 @@ using DemoMVC1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using DemoMVC1.Security;
 
 namespace DemoMVC1.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.FacultiesRead)]
     public class FacultyController(
         ApplicationDbContext context,
         IAppEmailSender emailSender) : Controller
@@ -65,7 +66,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.FacultiesCreate)]
         public IActionResult Create()
         {
             var faculty = new Faculty();
@@ -79,7 +80,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.FacultiesCreate)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Faculty faculty)
         {
@@ -128,7 +129,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.FacultiesUpdate)]
         public async Task<IActionResult> Edit(int? facultyId)
         {
             if (facultyId == null)
@@ -151,7 +152,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.FacultiesUpdate)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int facultyId, Faculty faculty)
         {
@@ -238,7 +239,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.FacultiesDelete)]
         public async Task<IActionResult> Delete(int? facultyId)
         {
             if (facultyId == null)
@@ -261,7 +262,7 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpPost, ActionName("Delete")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.FacultiesDelete)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int facultyId)
         {

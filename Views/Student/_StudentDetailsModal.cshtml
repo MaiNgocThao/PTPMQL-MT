@@ -1,4 +1,13 @@
 @model DemoMVC1.Models.Student
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+
+@{
+    var canUpdate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.StudentsUpdate)).Succeeded;
+}
 
 <div class="modal-header">
     <h2 class="modal-title fs-5">Chi tiết sinh viên</h2>
@@ -8,7 +17,7 @@
     <partial name="_StudentDetails" model="Model" />
 </div>
 <div class="modal-footer">
-    @if (User.IsInRole("Admin"))
+    @if (canUpdate)
     {
         <a asp-action="Edit"
            asp-route-studentCode="@Model.StudentCode"

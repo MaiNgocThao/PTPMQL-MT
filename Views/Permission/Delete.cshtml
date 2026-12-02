@@ -1,0 +1,28 @@
+@model DemoMVC1.Models.PermissionViewModel
+
+@{
+    ViewData["Title"] = "Xóa Permission";
+}
+
+<h1>Xác nhận xóa Permission</h1>
+<div class="alert alert-warning">
+    <p>Bạn sắp xóa <code>@Model.Code</code> — @Model.Name.</p>
+    <p>Đang được gán cho @ViewBag.RoleCount role. Thao tác sẽ gỡ Permission khỏi các role này.</p>
+</div>
+@if (ViewBag.IsBuiltIn)
+{
+    <div class="alert alert-info">
+        Đây là Permission hệ thống, không thể xóa. Bạn có thể bỏ gán khỏi role trong trang quản lý role.
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+}
+else
+{
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+          onsubmit="return confirm('Xóa Permission @Model.Code?');">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger">Xóa Permission</button>
+        <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+    </form>
+}

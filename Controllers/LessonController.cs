@@ -2,7 +2,10 @@ namespace DemoMVC.Controllers
 {
 
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Authorization;
+    using DemoMVC1.Security;
 
+    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.LessonsRead)]
     public class LessonController : Controller
     {
         public IActionResult Lesson1()

@@ -3,6 +3,7 @@ using DemoMVC1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using DemoMVC1.Security;
 
 namespace DemoMVC1.Controllers
 {
@@ -39,7 +40,7 @@ namespace DemoMVC1.Controllers
             var result = await userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
-                await userManager.AddToRoleAsync(user, "User");
+                await userManager.AddToRoleAsync(user, "Student");
                 var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
                 var confirmationLink = Url.Action(
                     nameof(ConfirmEmail),
@@ -321,14 +322,14 @@ namespace DemoMVC1.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.UsersManage)]
         public IActionResult Invite()
         {
             return View(new InviteUserViewModel());
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.UsersManage)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Invite(InviteUserViewModel model)
         {
@@ -361,7 +362,7 @@ namespace DemoMVC1.Controllers
                     return View(model);
                 }
 
-                await userManager.AddToRoleAsync(user, "User");
+                await userManager.AddToRoleAsync(user, "Student");
             }
 
             var confirmationToken =

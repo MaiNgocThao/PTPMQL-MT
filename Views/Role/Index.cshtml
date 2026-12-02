@@ -17,17 +17,13 @@
     <div class="alert alert-danger">@TempData["RoleError"]</div>
 }
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Thêm role</a>
-</p>
-
 <h2 class="fs-4">Danh sách role</h2>
 <div class="table-responsive">
     <table class="table table-striped align-middle">
         <thead>
             <tr>
                 <th>Tên role</th>
-                <th>Thao tác</th>
+                <th>Phân quyền</th>
             </tr>
         </thead>
         <tbody>
@@ -36,12 +32,10 @@
                 <tr>
                     <td>@role.Name</td>
                     <td>
-                        <a asp-action="Edit"
-                           asp-route-id="@role.Id"
-                           class="btn btn-sm btn-outline-primary">Sửa</a>
-                        <a asp-action="Delete"
-                           asp-route-id="@role.Id"
-                           class="btn btn-sm btn-outline-danger">Xóa</a>
+                        <a asp-controller="Permission"
+                           asp-action="ManageRole"
+                           asp-route-roleId="@role.Id"
+                           class="btn btn-sm btn-outline-primary">Gán Permission</a>
                     </td>
                 </tr>
             }

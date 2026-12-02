@@ -1,12 +1,18 @@
 @model DemoMVC1.Models.StudentListViewModel
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 
 @{
     ViewData["Title"] = "Danh sách sinh viên";
+    var canCreate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.StudentsCreate)).Succeeded;
 }
 
 <h1>Danh sách sinh viên</h1>
 
-@if (User.IsInRole("Admin"))
+@if (canCreate)
 {
     <p>
         <a asp-action="Create"

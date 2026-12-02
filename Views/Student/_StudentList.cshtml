@@ -1,4 +1,18 @@
 @model DemoMVC1.Models.StudentListViewModel
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+
+@{
+    var canUpdate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.StudentsUpdate)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.StudentsDelete)).Succeeded;
+}
 
 <div class="student-list-results" data-current-page="@Model.Page">
 @if (Model.Students.Count == 0)
@@ -35,12 +49,15 @@ else
                                asp-route-studentCode="@student.StudentCode"
                                class="btn btn-sm btn-outline-secondary"
                                data-student-modal-url="@Url.Action("Details", new { studentCode = student.StudentCode })">Chi tiết</a>
-                            @if (User.IsInRole("Admin"))
+                            @if (canUpdate)
                             {
                                 <a asp-action="Edit"
                                    asp-route-studentCode="@student.StudentCode"
                                    class="btn btn-sm btn-outline-primary"
                                    data-student-modal-url="@Url.Action("Edit", new { studentCode = student.StudentCode })">Sửa</a>
+                            }
+                            @if (canDelete)
+                            {
                                 <a asp-action="Delete"
                                    asp-route-studentCode="@student.StudentCode"
                                    class="btn btn-sm btn-outline-danger"

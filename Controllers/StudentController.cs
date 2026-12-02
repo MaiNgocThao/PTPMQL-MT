@@ -5,10 +5,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using DemoMVC1.Security;
 
 namespace DemoMVC1.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.StudentsRead)]
     public class StudentController(
         ApplicationDbContext context,
         IAppEmailSender emailSender) : Controller
@@ -197,7 +198,7 @@ namespace DemoMVC1.Controllers
 
         // CREATE - Hiển thị form thêm sinh viên
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.StudentsCreate)]
         public IActionResult Create()
         {
             LoadFaculties();
@@ -218,7 +219,7 @@ namespace DemoMVC1.Controllers
 
         // CREATE - Lưu sinh viên mới
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.StudentsCreate)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Student student)
         {
@@ -325,7 +326,7 @@ namespace DemoMVC1.Controllers
 
         // EDIT - Hiển thị form sửa sinh viên
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.StudentsUpdate)]
         public async Task<IActionResult> Edit(string? studentCode)
         {
             if (studentCode == null)
@@ -353,7 +354,7 @@ namespace DemoMVC1.Controllers
 
         // EDIT - Lưu thông tin đã sửa
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.StudentsUpdate)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             string studentCode, Student student)
@@ -440,7 +441,7 @@ namespace DemoMVC1.Controllers
 
         // DELETE - Hiển thị trang xác nhận xóa
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.StudentsDelete)]
         public async Task<IActionResult> Delete(string? studentCode)
         {
             if (studentCode == null)
@@ -467,7 +468,7 @@ namespace DemoMVC1.Controllers
 
         // DELETE - Thực hiện xóa sinh viên
         [HttpPost, ActionName("Delete")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionCodes.Prefix + PermissionCodes.StudentsDelete)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string studentCode)
         {

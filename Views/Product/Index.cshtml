@@ -1,12 +1,28 @@
 @model IEnumerable<DemoMVC1.Models.Product>
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 
 @{
     ViewData["Title"] = "Index";
+    var canCreate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.ProductsCreate)).Succeeded;
+    var canUpdate = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.ProductsUpdate)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(
+        User,
+        resource: null,
+        DemoMVC1.Security.PermissionCodes.Prefix +
+        DemoMVC1.Security.PermissionCodes.ProductsDelete)).Succeeded;
 }
 
 <h1>Index</h1>
 
-@if (User.IsInRole("Admin"))
+@if (canCreate)
 {
     <p>
         <a asp-action="Create">Create New</a>
@@ -34,10 +50,13 @@
                 @Html.DisplayFor(modelItem => item.Gia)
             </td>
             <td>
-                @if (User.IsInRole("Admin"))
+                @if (canUpdate)
                 {
                     <a asp-action="Edit" asp-route-id="@item.MaSanPham">Edit</a>
                     <text> | </text>
+                }
+                @if (canDelete)
+                {
                     <a asp-action="Delete" asp-route-id="@item.MaSanPham">Delete</a>
                     <text> | </text>
                 }

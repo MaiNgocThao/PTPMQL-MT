@@ -1,0 +1,48 @@
+@model IReadOnlyList<DemoMVC1.Models.PermissionViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Permission";
+}
+
+<h1>Quản lý Permission</h1>
+
+@if (TempData["PermissionMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["PermissionMessage"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Thêm Permission</a>
+    <a asp-controller="Role" asp-action="Index" class="btn btn-outline-secondary">Quay lại Role</a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên</th>
+                <th>Mô tả</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var permission in Model)
+            {
+                <tr>
+                    <td><code>@permission.Code</code></td>
+                    <td>@permission.Name</td>
+                    <td>@permission.Description</td>
+                    <td class="text-nowrap">
+                        <a asp-action="Edit"
+                           asp-route-id="@permission.Id"
+                           class="btn btn-sm btn-outline-primary">Sửa</a>
+                        <a asp-action="Delete"
+                           asp-route-id="@permission.Id"
+                           class="btn btn-sm btn-outline-danger">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
