@@ -17,16 +17,16 @@ namespace DemoMVC1.Data
         public DbSet<LecturerAssignment> LecturerAssignments { get; set; } = default!;
         public DbSet<ExamSchedule> ExamSchedules { get; set; } = default!;
 
-        private DbSet<Product> product = default!;
+        public DbSet<Product> Products { get; set; } = default!;
 
         public DbSet<Product> GetProduct()
         {
-            return product;
+            return Products;
         }
 
         public void SetProduct(DbSet<Product> value)
         {
-            product = value;
+            Products = value;
         }
 
         public DbSet<Faculty> Faculties { get; set; } = default!;
@@ -36,6 +36,8 @@ namespace DemoMVC1.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Product>().ToTable("Product");
 
             modelBuilder.Entity<Permission>()
                 .HasIndex(permission => permission.Code)

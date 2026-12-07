@@ -1,0 +1,221 @@
+@model IReadOnlyList<DemoMVC1.Services.ImportTableOption>
+
+@{
+    ViewData["Title"] = "Nhập dữ liệu Excel";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Nhập dữ liệu từ Excel</h1>
+        <p class="text-body-secondary mb-0">Chỉ hỗ trợ .xlsx. Các bảng Identity không xuất hiện trong danh sách.</p>
+    </div>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#excelImportModal">
+        Chọn tệp và nhập
+    </button>
+</div>
+
+<div class="alert alert-info">
+    Nhập các bảng cha trước các bảng con theo quan hệ khóa ngoại. Ghi bổ sung không ghi đè bản ghi đã tồn tại. Ghi đè chỉ thay đổi bảng được chọn và sẽ bị từ chối nếu làm mất liên kết khóa ngoại.
+</div>
+
+<div class="modal fade" id="excelImportModal" tabindex="-1" aria-labelledby="excelImportTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="excelImportTitle">Nhập dữ liệu từ Excel</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <form id="excelImportForm">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="importTable" class="form-label">Bảng dữ liệu</label>
+                            <select id="importTable" name="tableName" class="form-select" required>
+                                <option value="">-- Chọn bảng --</option>
+                                @foreach (var table in Model)
+                                {
+                                    <option value="@table.Name" data-columns="@string.Join(", ", table.Columns)">
+                                        @table.Label (@table.Name)
+                                    </option>
+                                }
+                            </select>
+                            <div id="importColumns" class="form-text"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="importMode" class="form-label">Chế độ nhập</label>
+                            <select id="importMode" name="mode" class="form-select" required>
+                                <option value="">-- Chọn chế độ --</option>
+                                <option value="append">Ghi bổ sung</option>
+                                <option value="overwrite">Ghi đè bảng đã chọn</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="importFile" class="form-label">Tệp Excel (.xlsx)</label>
+                            <input id="importFile" name="file" type="file" accept=".xlsx" class="form-control" required />
+                            <div class="form-text">Dung lượng tối đa 10 MB.</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex gap-2">
+                        <button id="previewButton" type="button" class="btn btn-outline-primary">Xem trước và kiểm tra</button>
+                        <span id="requestStatus" class="align-self-center text-body-secondary" role="status"></span>
+                    </div>
+                </form>
+
+                <section id="previewPanel" class="mt-4 d-none" aria-live="polite">
+                    <div id="summary" class="alert mb-3"></div>
+                    <div id="previewTableWrapper" class="table-responsive mb-3"></div>
+                    <div id="errorsPanel" class="d-none">
+                        <h3 class="h6">Lỗi cần xử lý</h3>
+                        <ul id="errorsList" class="list-group mb-3"></ul>
+                    </div>
+                    <button id="importButton" type="button" class="btn btn-danger d-none">Xác nhận nhập</button>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById("excelImportForm");
+            const fileInput = document.getElementById("importFile");
+            const tableInput = document.getElementById("importTable");
+            const modeInput = document.getElementById("importMode");
+            const previewPanel = document.getElementById("previewPanel");
+            const previewButton = document.getElementById("previewButton");
+            const importButton = document.getElementById("importButton");
+            const status = document.getElementById("requestStatus");
+            const previewUrl = "@Url.Action("Preview", "ExcelImport")";
+            const importUrl = "@Url.Action("Import", "ExcelImport")";
+
+            function clearPreview() {
+                previewPanel.classList.add("d-none");
+                importButton.classList.add("d-none");
+            }
+
+            function requestData() {
+                const data = new FormData(form);
+                return data;
+            }
+
+            function renderResult(result, allowImport) {
+                previewPanel.classList.remove("d-none");
+                const summary = document.getElementById("summary");
+                summary.className = "alert " + (result.success ? "alert-success" : "alert-warning");
+                summary.textContent =
+                    `Tổng: ${result.totalRecords ?? 0}; hợp lệ: ${result.validRecords ?? 0}; ` +
+                    `không hợp lệ: ${result.invalidRecords ?? 0}; đã nhập: ${result.importedRecords ?? 0}.`;
+
+                const wrapper = document.getElementById("previewTableWrapper");
+                wrapper.replaceChildren();
+                if (result.previewRows?.length) {
+                    const table = document.createElement("table");
+                    table.className = "table table-sm table-bordered";
+                    const headers = Object.keys(result.previewRows[0].values ?? {});
+                    const thead = table.createTHead().insertRow();
+                    const rowHeader = document.createElement("th");
+                    rowHeader.textContent = "Dòng";
+                    thead.appendChild(rowHeader);
+                    headers.forEach(header => {
+                        const cell = document.createElement("th");
+                        cell.textContent = header;
+                        thead.appendChild(cell);
+                    });
+                    const tbody = table.createTBody();
+                    result.previewRows.forEach(previewRow => {
+                        const row = tbody.insertRow();
+                        row.insertCell().textContent = previewRow.row;
+                        headers.forEach(header => {
+                            row.insertCell().textContent = previewRow.values[header] ?? "";
+                        });
+                    });
+                    wrapper.appendChild(table);
+                }
+
+                const errorsList = document.getElementById("errorsList");
+                errorsList.replaceChildren();
+                const errors = result.errors ?? [];
+                document.getElementById("errorsPanel").classList.toggle("d-none", errors.length === 0);
+                errors.forEach(error => {
+                    const item = document.createElement("li");
+                    item.className = "list-group-item list-group-item-danger";
+                    const location = error.row > 1
+                        ? `Dòng ${error.row}${error.column ? `, cột ${error.column}` : ""}: `
+                        : error.column ? `Cột ${error.column}: ` : "";
+                    item.textContent = location + error.message;
+                    errorsList.appendChild(item);
+                });
+
+                const canImport = allowImport &&
+                    (modeInput.value === "append"
+                        ? (result.validRecords ?? 0) > 0
+                        : result.success === true && (result.validRecords ?? 0) > 0);
+                importButton.classList.toggle("d-none", !canImport);
+            }
+
+            tableInput.addEventListener("change", () => {
+                const option = tableInput.selectedOptions[0];
+                document.getElementById("importColumns").textContent =
+                    option?.dataset.columns ? `Các cột được hỗ trợ: ${option.dataset.columns}` : "";
+                clearPreview();
+            });
+            modeInput.addEventListener("change", clearPreview);
+            fileInput.addEventListener("change", clearPreview);
+
+            async function send(url, data) {
+                const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+                return fetch(url, {
+                    method: "POST",
+                    body: data,
+                    headers: { "RequestVerificationToken": token }
+                });
+            }
+
+            previewButton.addEventListener("click", async () => {
+                if (!form.reportValidity()) return;
+                status.textContent = "Đang kiểm tra tệp...";
+                previewButton.disabled = true;
+                try {
+                    const response = await send(previewUrl, requestData());
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message ?? "Không thể kiểm tra tệp.");
+                    renderResult(result, true);
+                    status.textContent = "Đã hoàn tất xem trước.";
+                } catch (error) {
+                    status.textContent = error.message;
+                    clearPreview();
+                } finally {
+                    previewButton.disabled = false;
+                }
+            });
+
+            importButton.addEventListener("click", async () => {
+                const overwrite = modeInput.value === "overwrite";
+                const message = overwrite
+                    ? "CẢNH BÁO: Dữ liệu trong bảng đã chọn sẽ được thay thế. Bạn có chắc chắn muốn tiếp tục?"
+                    : "Xác nhận ghi bổ sung các bản ghi hợp lệ?";
+                if (!window.confirm(message)) return;
+
+                const data = requestData();
+                data.append("confirmOverwrite", overwrite ? "true" : "false");
+                status.textContent = "Đang nhập dữ liệu...";
+                importButton.disabled = true;
+                try {
+                    const response = await send(importUrl, data);
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message ?? "Không thể nhập dữ liệu.");
+                    renderResult(result, false);
+                    status.textContent = result.success
+                        ? "Hoàn tất nhập dữ liệu."
+                        : "Không có dữ liệu nào được nhập.";
+                } catch (error) {
+                    status.textContent = error.message;
+                } finally {
+                    importButton.disabled = false;
+                }
+            });
+        })();
+    </script>
+}

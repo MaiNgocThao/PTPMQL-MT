@@ -30,6 +30,7 @@ builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProv
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 builder.Services.AddScoped<StudentIdentityLinker>();
 builder.Services.AddScoped<GradeAccessService>();
+builder.Services.AddScoped<ExcelImportService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
