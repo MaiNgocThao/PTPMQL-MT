@@ -1,0 +1,41 @@
+@model DemoMVC1.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <p class="text-body-secondary mb-1">Dashboard · @Model.Role</p>
+        <h1 class="h2 mb-1">@Model.Title</h1>
+        <p class="text-body-secondary mb-0">@Model.Description</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary">Đổi tài khoản</a>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger">Đăng xuất</button>
+        </form>
+    </div>
+</div>
+
+@if (Model.IsDemoAccount)
+{
+    <div class="alert alert-info" role="status">
+        Đây là tài khoản trải nghiệm với Role thật <strong>@Model.Role</strong>. Tài khoản Demo chỉ đọc; mọi thao tác ghi và thay đổi Identity đều bị chặn.
+    </div>
+}
+
+<div class="row g-3">
+    @foreach (var link in Model.Links)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <a class="card h-100 text-decoration-none shadow-sm" asp-controller="@link.Controller" asp-action="@link.Action">
+                <div class="card-body">
+                    <h2 class="h5 card-title">@link.Title</h2>
+                    <p class="card-text text-body-secondary mb-0">@link.Description</p>
+                </div>
+            </a>
+        </div>
+    }
+</div>

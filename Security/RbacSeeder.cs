@@ -1,5 +1,6 @@
 using DemoMVC1.Data;
 using DemoMVC1.Models;
+using DemoMVC1.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -73,6 +74,7 @@ namespace DemoMVC1.Security
 
             await SeedPermissionsAsync(context, roleManager);
             await EnsureAdminAsync(userManager, configuration);
+            await services.GetRequiredService<DemoAccountService>().SeedAsync();
         }
 
         private static async Task MigrateLegacyUserRoleAsync(

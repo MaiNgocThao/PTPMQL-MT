@@ -11,7 +11,8 @@ namespace DemoMVC1.Controllers
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
         IAppEmailSender emailSender,
-        StudentIdentityLinker studentIdentityLinker) : Controller
+        StudentIdentityLinker studentIdentityLinker,
+        DemoAccountService demoAccounts) : Controller
     {
         [HttpGet]
         [AllowAnonymous]
@@ -70,7 +71,7 @@ namespace DemoMVC1.Controllers
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl = null)
         {
-            ViewData["ReturnUrl"] = returnUrl;
+            SetLoginViewData(returnUrl);
             return View(new LoginViewModel());
         }
 
@@ -81,7 +82,17 @@ namespace DemoMVC1.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewData["ReturnUrl"] = returnUrl;
+                SetLoginViewData(returnUrl);
+                return View(model);
+            }
+
+            var existingUser = await userManager.FindByEmailAsync(model.Email);
+            if (existingUser is not null &&
+                await demoAccounts.IsDemoAccountAsync(existingUser) &&
+                !demoAccounts.IsAvailable)
+            {
+                ModelState.AddModelError(string.Empty, "Tài khoản trải nghiệm hiện không được bật.");
+                SetLoginViewData(returnUrl);
                 return View(model);
             }
 
@@ -93,17 +104,20 @@ namespace DemoMVC1.Controllers
 
             if (result.Succeeded)
             {
-                await emailSender.SendEmailAsync(
-                    model.Email,
-                    "Thông báo bảo mật: đăng nhập thành công",
-                    $"<p>Tài khoản {model.Email} vừa đăng nhập vào DemoMVC1 lúc {DateTime.Now:dd/MM/yyyy HH:mm:ss}.</p>");
+                if (existingUser is null || !await demoAccounts.IsDemoAccountAsync(existingUser))
+                {
+                    await emailSender.SendEmailAsync(
+                        model.Email,
+                        "Thông báo bảo mật: đăng nhập thành công",
+                        $"<p>Tài khoản {model.Email} vừa đăng nhập vào DemoMVC1 lúc {DateTime.Now:dd/MM/yyyy HH:mm:ss}.</p>");
+                }
 
                 if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 {
                     return Redirect(returnUrl);
                 }
 
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Dashboard");
             }
 
             if (result.IsLockedOut)
@@ -117,8 +131,28 @@ namespace DemoMVC1.Controllers
                     "Email hoặc mật khẩu không đúng.");
             }
 
-            ViewData["ReturnUrl"] = returnUrl;
+            SetLoginViewData(returnUrl);
             return View(model);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DemoLogin(string? role)
+        {
+            if (!demoAccounts.IsAvailable)
+            {
+                return NotFound();
+            }
+
+            var result = await demoAccounts.SignInAsync(role ?? string.Empty);
+            if (result.Succeeded)
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
+
+            TempData["DemoLoginError"] = "Không thể đăng nhập tài khoản trải nghiệm. Kiểm tra cấu hình Demo và thử lại.";
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpGet]
@@ -411,6 +445,14 @@ namespace DemoMVC1.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        private void SetLoginViewData(string? returnUrl)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            ViewData["DemoAccountCards"] = demoAccounts.GetCards();
+            ViewData["DemoAccountsAvailable"] = demoAccounts.IsAvailable;
+            ViewData["DemoAccountsVisible"] = demoAccounts.IsFeaturePermitted;
         }
     }
 }

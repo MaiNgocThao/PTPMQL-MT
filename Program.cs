@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using DemoMVC1.Data;
 using DemoMVC1.Services;
 using DemoMVC1.Models;
@@ -31,6 +33,8 @@ builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler
 builder.Services.AddScoped<StudentIdentityLinker>();
 builder.Services.AddScoped<GradeAccessService>();
 builder.Services.AddScoped<ExcelImportService>();
+builder.Services.AddScoped<DemoAccountService>();
+builder.Services.AddScoped<DemoAccountReadOnlyFilter>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -43,7 +47,8 @@ builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"
 builder.Services.AddScoped<IAppEmailSender, SmtpEmailSender>();
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<DemoAccountReadOnlyFilter>());
 
 var app = builder.Build();
 
@@ -59,6 +64,17 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
+app.Use(async (httpContext, next) =>
+{
+    if (httpContext.User.HasClaim(DemoAccountService.DemoClaimType, "true") &&
+        !httpContext.RequestServices.GetRequiredService<DemoAccountService>().IsAvailable)
+    {
+        await httpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        httpContext.User = new ClaimsPrincipal(new ClaimsIdentity());
+    }
+
+    await next();
+});
 app.UseAuthorization();
 
 app.MapStaticAssets();
