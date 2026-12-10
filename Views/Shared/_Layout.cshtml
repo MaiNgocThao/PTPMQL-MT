@@ -1,5 +1,59 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using DemoMVC1.Security
+@using DemoMVC1.Services
+@using DemoMVC1.Data
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@inject ApplicationDbContext DbContext
+
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isDemoAccount = User.HasClaim(DemoAccountService.DemoClaimType, "true");
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var permissionCodes = string.IsNullOrEmpty(userId)
+        ? new HashSet<string>(StringComparer.Ordinal)
+        : await DbContext.UserRoles
+            .AsNoTracking()
+            .Where(userRole => userRole.UserId == userId)
+            .Join(
+                DbContext.RolePermissions.AsNoTracking(),
+                userRole => userRole.RoleId,
+                rolePermission => rolePermission.RoleId,
+                (_, rolePermission) => rolePermission.Permission.Code)
+            .ToHashSetAsync();
+    var canStudents = permissionCodes.Contains(PermissionCodes.StudentsRead);
+    var canStudentSelf = permissionCodes.Contains(PermissionCodes.StudentsReadSelf);
+    var canFaculty = permissionCodes.Contains(PermissionCodes.FacultiesRead);
+    var canCourses = permissionCodes.Contains(PermissionCodes.CoursesManage);
+    var canClasses = permissionCodes.Contains(PermissionCodes.ClassesManage);
+    var canAssignments = permissionCodes.Contains(PermissionCodes.LecturerAssignmentsManage);
+    var canGrades = permissionCodes.Contains(PermissionCodes.GradesRead);
+    var canGradesSelf = permissionCodes.Contains(PermissionCodes.GradesReadSelf);
+    var canExams = permissionCodes.Contains(PermissionCodes.ExamsManage);
+    var canExamsSelf = permissionCodes.Contains(PermissionCodes.ExamsReadSelf);
+    var canReports = permissionCodes.Contains(PermissionCodes.ReportsRead);
+    var canUsers = permissionCodes.Contains(PermissionCodes.UsersManage);
+    var canRoles = permissionCodes.Contains(PermissionCodes.RolesManage);
+    var canPermissions = permissionCodes.Contains(PermissionCodes.PermissionsManage);
+    var canProducts = permissionCodes.Contains(PermissionCodes.ProductsRead);
+    var canLessons = permissionCodes.Contains(PermissionCodes.LessonsRead);
+
+    var showStudentMenu = canStudents || canStudentSelf;
+    var showTrainingMenu = canFaculty || canCourses || canClasses || canAssignments;
+    var showGradesMenu = canGrades || canGradesSelf;
+    var showExamMenu = canExams || canExamsSelf;
+    var showUtilitiesMenu = canProducts || canLessons;
+    var showAdminMenu = canRoles || canPermissions || User.IsInRole("Admin");
+    var accountName = User.Identity?.Name ?? "Tài khoản";
+    var avatarInitial = accountName.Trim().FirstOrDefault().ToString().ToUpperInvariant();
+    var roleName = User.IsInRole("Admin") ? "Quản trị viên"
+        : User.IsInRole("AcademicStaff") ? "Phòng đào tạo"
+        : User.IsInRole("Lecturer") ? "Giảng viên"
+        : User.IsInRole("Student") ? "Sinh viên"
+        : "Người dùng";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,140 +65,210 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">DemoMVC1</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-xl app-navbar sticky-top">
+            <div class="container-xxl">
+                <a class="navbar-brand app-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 19V8.5L12 4l8 4.5V19M8 19v-6h8v6M2.5 20h19" />
+                            <path d="M9 9.5h.01M15 9.5h.01" />
+                        </svg>
+                    </span>
+                    <span>Demo<span class="brand-accent">MVC1</span></span>
+                </a>
+
+                <button class="navbar-toggler app-nav-toggle" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#primaryNavigation" aria-controls="primaryNavigation"
+                        aria-expanded="false" aria-label="Mở menu điều hướng">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Student" asp-action="Index">Student</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Faculty" asp-action="Index">Khoa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Course" asp-action="Index">Môn học</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="CourseClass" asp-action="Index">Lớp học phần</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="ClassEnrollment" asp-action="Index">Ghi danh</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="LecturerAssignment" asp-action="Index">Phân công GV</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="StudentScore" asp-action="Index">Điểm</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="ExamSchedule" asp-action="Index">Lịch thi</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Report" asp-action="Index">Báo cáo</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" id="lessonDropdown" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                                Lesson
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="lessonDropdown">
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson1">Lesson1</a></li>
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson2">Lesson2</a></li>
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson3">Lesson3</a></li>
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson4">Lesson4</a></li>
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson5">Lesson5</a></li>
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson6">Lesson6</a></li>  
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson7">Lesson7</a></li>  
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson8">Lesson8</a></li>  
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson9">Lesson9</a></li>  
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson10">Lesson10</a></li>  
-                                <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson11">Lesson11</a></li>  
-                            </ul>
-                        </li>
 
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
+                <div class="collapse navbar-collapse" id="primaryNavigation">
+                    @if (isAuthenticated)
+                    {
+                        <ul class="navbar-nav app-main-nav me-auto">
                             <li class="nav-item">
-                                <span class="navbar-text me-2">@User.Identity.Name</span>
+                                <a class="nav-link" asp-controller="Dashboard" asp-action="Index">Tổng quan</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Đổi tài khoản</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="ChangeEmail">Đổi email</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="StudentPortal" asp-action="Index">Hồ sơ của tôi</a>
-                            </li>
-                            @if (User.IsInRole("Admin"))
+                            @if (showStudentMenu)
                             {
-                                <li class="nav-item">
-                                    <span class="badge text-bg-danger me-2 align-middle">Admin</span>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="UserManagement" asp-action="Index">Tài khoản</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Account" asp-action="Invite">Mời tài khoản</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Role" asp-action="Index">Quản lý Role</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Permission" asp-action="Index">Permission</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="ExcelImport" asp-action="Index">Nhập Excel</a>
+                                <li class="nav-item dropdown">
+                                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                            aria-expanded="false">Sinh viên</button>
+                                    <ul class="dropdown-menu">
+                                        @if (canStudents)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Student" asp-action="Index">Danh sách sinh viên</a></li>
+                                        }
+                                        @if (canStudentSelf)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="StudentPortal" asp-action="Index">Hồ sơ của tôi</a></li>
+                                        }
+                                    </ul>
                                 </li>
                             }
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-link nav-link">Đăng xuất</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Đăng nhập</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Đăng ký</a>
-                            </li>
-                        }
-                    </ul>
+                            @if (showTrainingMenu)
+                            {
+                                <li class="nav-item dropdown">
+                                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                            aria-expanded="false">Đào tạo</button>
+                                    <ul class="dropdown-menu">
+                                        @if (canFaculty)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Faculty" asp-action="Index">Khoa</a></li>
+                                        }
+                                        @if (canCourses)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Course" asp-action="Index">Môn học</a></li>
+                                        }
+                                        @if (canClasses)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="CourseClass" asp-action="Index">Lớp học phần</a></li>
+                                            <li><a class="dropdown-item" asp-controller="ClassEnrollment" asp-action="Index">Ghi danh</a></li>
+                                        }
+                                        @if (canAssignments)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="LecturerAssignment" asp-action="Index">Phân công giảng viên</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                            @if (showGradesMenu)
+                            {
+                                <li class="nav-item dropdown">
+                                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                            aria-expanded="false">Điểm</button>
+                                    <ul class="dropdown-menu">
+                                        @if (canGrades)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="StudentScore" asp-action="Index">Kết quả học tập</a></li>
+                                        }
+                                        @if (canGradesSelf)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="StudentPortal" asp-action="Grades">Điểm của tôi</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                            @if (showExamMenu)
+                            {
+                                <li class="nav-item dropdown">
+                                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                            aria-expanded="false">Lịch thi</button>
+                                    <ul class="dropdown-menu">
+                                        @if (canExams)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="ExamSchedule" asp-action="Index">Quản lý lịch thi</a></li>
+                                        }
+                                        @if (canExamsSelf)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="StudentPortal" asp-action="Exams">Lịch thi của tôi</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                            @if (canReports)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Report" asp-action="Index">Báo cáo</a>
+                                </li>
+                            }
+                            @if (showUtilitiesMenu)
+                            {
+                                <li class="nav-item dropdown">
+                                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                            aria-expanded="false">Tiện ích</button>
+                                    <ul class="dropdown-menu">
+                                        @if (canLessons)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Lesson" asp-action="Lesson1">Bài học</a></li>
+                                        }
+                                        @if (canProducts)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Product" asp-action="Index">Sản phẩm</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                            @if (showAdminMenu)
+                            {
+                                <li class="nav-item dropdown">
+                                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                            aria-expanded="false">Quản trị</button>
+                                    <ul class="dropdown-menu dropdown-menu-xl-end">
+                                        @if (canUsers && User.IsInRole("Admin"))
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="UserManagement" asp-action="Index">Tài khoản</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Account" asp-action="Invite">Mời tài khoản</a></li>
+                                        }
+                                        @if (canRoles)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Role" asp-action="Index">Vai trò</a></li>
+                                        }
+                                        @if (canPermissions)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Permission" asp-action="Index">Quyền truy cập</a></li>
+                                        }
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="ExcelImport" asp-action="Index">Nhập dữ liệu Excel</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="dropdown app-account-menu">
+                            <button class="btn account-trigger dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                <span class="account-avatar" aria-hidden="true">@avatarInitial</span>
+                                <span class="account-summary">
+                                    <span class="account-name">@accountName</span>
+                                    <span class="account-role">@roleName@(isDemoAccount ? " · Demo" : "")</span>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end account-dropdown">
+                                <li><span class="dropdown-header">@roleName</span></li>
+                                <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                                <li><a class="dropdown-item" asp-controller="Account" asp-action="Login">Đổi tài khoản</a></li>
+                                @if (!isDemoAccount)
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangeEmail">Đổi email</a></li>
+                                }
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="px-2">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item account-logout">Đăng xuất</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="navbar-nav ms-auto align-items-xl-center gap-xl-2 py-2 py-xl-0">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            <a class="btn btn-primary btn-sm px-3" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                            <a class="nav-link" asp-controller="Account" asp-action="Register">Tạo tài khoản</a>
+                        </div>
+                    }
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - DemoMVC1 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="container-xxl app-main">
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer">
+        <div class="container-xxl d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>© 2026 DemoMVC1 · Hệ thống quản lý đào tạo</span>
+            <a asp-controller="Home" asp-action="Privacy">Quyền riêng tư</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

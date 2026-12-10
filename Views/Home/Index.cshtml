@@ -1,8 +1,96 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Trang chủ";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome Web Mai Thao H2</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-hero">
+    <div class="home-hero-copy">
+        <span class="eyebrow eyebrow-light">
+            <span class="eyebrow-dot"></span>
+            NỀN TẢNG QUẢN LÝ ĐÀO TẠO
+        </span>
+        <h1>Học vụ rõ ràng.<br /><span>Kết nối dễ dàng.</span></h1>
+        <p>
+            DemoMVC1 tập trung các hoạt động đào tạo trong một không gian trực quan —
+            từ hồ sơ sinh viên đến lớp học, điểm số và lịch thi.
+        </p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-light home-hero-button">
+                Mở dashboard
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-light home-hero-button">
+                Đăng nhập hệ thống
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+        }
+    </div>
+    <div class="home-hero-visual" aria-hidden="true">
+        <div class="home-visual-card visual-card-back"></div>
+        <div class="home-visual-card visual-card-front">
+            <span class="visual-card-mark">
+                <svg viewBox="0 0 80 80" fill="none">
+                    <path d="m9 31 31-16 31 16-31 16L9 31Z" />
+                    <path d="M21 39v17c12 9 26 9 38 0V39M70 32v19" />
+                </svg>
+            </span>
+            <span class="visual-line line-one"></span>
+            <span class="visual-line line-two"></span>
+            <span class="visual-line line-three"></span>
+            <span class="visual-dots"><i></i><i></i><i></i></span>
+        </div>
+        <span class="home-visual-orbit orbit-left"></span>
+        <span class="home-visual-orbit orbit-right"></span>
+    </div>
+</section>
+
+<section class="home-modules" aria-labelledby="modules-heading">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">MỘT HỆ THỐNG, NHIỀU CÔNG CỤ</span>
+            <h2 id="modules-heading">Hỗ trợ trọn quy trình học vụ</h2>
+            <p>Truy cập theo vai trò với các chức năng phục vụ công việc hằng ngày.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3">
+            <article class="module-card">
+                <span class="module-icon module-icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" /><path d="M3.5 20c.4-3.5 2.2-5.3 5.5-5.3 1.7 0 3 .5 4 1.5M16 8h5M18.5 5.5v5M15 20c.3-2.8 1.7-4.2 4.5-4.2" /></svg>
+                </span>
+                <h3>Hồ sơ sinh viên</h3>
+                <p>Tra cứu và quản lý thông tin sinh viên theo quyền được cấp.</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <article class="module-card">
+                <span class="module-icon module-icon-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 12.5h8M8 16h5" /></svg>
+                </span>
+                <h3>Đào tạo</h3>
+                <p>Theo dõi môn học, lớp học phần, ghi danh và phân công giảng dạy.</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <article class="module-card">
+                <span class="module-icon module-icon-violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5M5 19h15M9 15l3-4 3 2 4-6" /></svg>
+                </span>
+                <h3>Kết quả học tập</h3>
+                <p>Tra cứu điểm theo vai trò và phạm vi dữ liệu được phép.</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <article class="module-card">
+                <span class="module-icon module-icon-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4m8-4v4M4 10h16M8 14h3" /></svg>
+                </span>
+                <h3>Lịch thi</h3>
+                <p>Quản lý hoặc xem lịch thi phù hợp với từng tài khoản.</p>
+            </article>
+        </div>
+    </div>
+</section>

@@ -1,41 +1,82 @@
 @model DemoMVC1.Models.DashboardViewModel
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Tổng quan";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-    <div>
-        <p class="text-body-secondary mb-1">Dashboard · @Model.Role</p>
-        <h1 class="h2 mb-1">@Model.Title</h1>
-        <p class="text-body-secondary mb-0">@Model.Description</p>
+<section class="dashboard-welcome">
+    <div class="dashboard-welcome-copy">
+        <span class="eyebrow eyebrow-light">KHÔNG GIAN LÀM VIỆC</span>
+        <h1>@Model.Title</h1>
+        <p>@Model.Description</p>
+        <span class="dashboard-role-pill">@Model.Role</span>
     </div>
-    <div class="d-flex gap-2">
-        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary">Đổi tài khoản</a>
-        <form asp-controller="Account" asp-action="Logout" method="post">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-danger">Đăng xuất</button>
-        </form>
+    <div class="dashboard-welcome-art" aria-hidden="true">
+        <span class="dashboard-art-ring ring-one"></span>
+        <span class="dashboard-art-ring ring-two"></span>
+        <span class="dashboard-art-icon">
+            <svg viewBox="0 0 64 64" fill="none">
+                <path d="m8 25 24-13 24 13-24 13L8 25Z" />
+                <path d="M17 31v13c9 7 21 7 30 0V31M55 26v14" />
+                <circle cx="55" cy="44" r="2.5" />
+            </svg>
+        </span>
     </div>
-</div>
+</section>
 
 @if (Model.IsDemoAccount)
 {
-    <div class="alert alert-info" role="status">
-        Đây là tài khoản trải nghiệm với Role thật <strong>@Model.Role</strong>. Tài khoản Demo chỉ đọc; mọi thao tác ghi và thay đổi Identity đều bị chặn.
+    <div class="alert alert-info demo-dashboard-notice" role="status">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <span>
+            Bạn đang trải nghiệm với Role thật <strong>@Model.Role</strong>.
+            Tài khoản Demo chỉ đọc; thao tác ghi và thay đổi Identity không được phép.
+        </span>
     </div>
 }
 
-<div class="row g-3">
-    @foreach (var link in Model.Links)
-    {
-        <div class="col-sm-6 col-xl-4">
-            <a class="card h-100 text-decoration-none shadow-sm" asp-controller="@link.Controller" asp-action="@link.Action">
-                <div class="card-body">
-                    <h2 class="h5 card-title">@link.Title</h2>
-                    <p class="card-text text-body-secondary mb-0">@link.Description</p>
-                </div>
-            </a>
+<section class="dashboard-section" aria-labelledby="workspace-heading">
+    <div class="section-heading dashboard-section-heading">
+        <div>
+            <span class="eyebrow">TRUY CẬP NHANH</span>
+            <h2 id="workspace-heading">Không gian của bạn</h2>
+            <p>Các chức năng được sắp xếp theo quyền truy cập của tài khoản.</p>
         </div>
-    }
-</div>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var link in Model.Links)
+        {
+            <div class="col-sm-6 col-xl-4">
+                <a class="dashboard-link-card" asp-controller="@link.Controller" asp-action="@link.Action">
+                    <span class="dashboard-link-icon" aria-hidden="true">
+                        @if (link.Controller.Contains("Student", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6" /></svg>
+                        }
+                        else if (link.Controller.Contains("Score", StringComparison.OrdinalIgnoreCase) ||
+                                 link.Action.Contains("Grades", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5M5 19h15M9 15l3-4 3 2 4-6" /></svg>
+                        }
+                        else if (link.Controller.Contains("Exam", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4m8-4v4M4 10h16M8 14h3" /></svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 12.5h8M8 16h5" /></svg>
+                        }
+                    </span>
+                    <span class="dashboard-link-copy">
+                        <strong>@link.Title</strong>
+                        <small>@link.Description</small>
+                    </span>
+                    <svg class="dashboard-link-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+        }
+    </div>
+</section>
