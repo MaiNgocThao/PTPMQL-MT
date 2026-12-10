@@ -25,13 +25,44 @@ namespace DynamicAuthorization.Tests;
 
 public class DemoAccountTests
 {
-    private static readonly (string Key, string Role, string Email, string Password)[] DemoUsers =
+    private static readonly (string Key, string Role, string Email)[] DemoUsers =
     [
-        ("admin", "Admin", "demo-admin@demomvc1.local", "DemoAdmin!9024"),
-        ("academicstaff", "AcademicStaff", "demo-academicstaff@demomvc1.local", "DemoStaff!9024"),
-        ("lecturer", "Lecturer", "demo-lecturer@demomvc1.local", "DemoLecturer!9024"),
-        ("student", "Student", "demo-student@demomvc1.local", "DemoStudent!9024")
+        ("admin", "Admin", "demo-admin@demomvc1.local"),
+        ("academicstaff", "AcademicStaff", "demo-academicstaff@demomvc1.local"),
+        ("lecturer", "Lecturer", "demo-lecturer@demomvc1.local"),
+        ("student", "Student", "demo-student@demomvc1.local")
     ];
+
+    private static readonly IReadOnlyDictionary<string, string> DemoPasswords =
+        DemoUsers.ToDictionary(user => user.Key, _ => $"{Guid.NewGuid():N}!aA1");
+    private static readonly string BootstrapAdminPassword = $"{Guid.NewGuid():N}!aA1";
+
+    [Fact]
+    public void DashboardDisplaysTheDashboardForTheIdentityRole()
+    {
+        foreach (var demo in DemoUsers)
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(
+                [
+                    new Claim(ClaimTypes.Role, demo.Role),
+                    new Claim(DemoAccountService.DemoClaimType, "true")
+                ],
+                "test"));
+            var controller = new DashboardController
+            {
+                ControllerContext = new ControllerContext
+                {
+                    HttpContext = new DefaultHttpContext { User = principal }
+                }
+            };
+
+            var result = Assert.IsType<ViewResult>(controller.Index());
+            var model = Assert.IsType<DashboardViewModel>(result.Model);
+
+            Assert.Equal(demo.Role, model.Role);
+            Assert.True(model.IsDemoAccount);
+        }
+    }
 
     [Fact]
     public async Task DevelopmentSeederCreatesRealRolesLinkedStudentAndLecturerAndSupportsIdentitySignIn()
@@ -53,7 +84,7 @@ public class DemoAccountTests
             Assert.Contains(
                 await userManager.GetClaimsAsync(user),
                 claim => claim.Type == DemoAccountService.DemoClaimType && claim.Value == "true");
-            Assert.True(await userManager.CheckPasswordAsync(user, demo.Password));
+            Assert.True(await userManager.CheckPasswordAsync(user, DemoPasswords[demo.Key]));
 
             var service = testHost.Scope.ServiceProvider.GetRequiredService<DemoAccountService>();
             var result = await service.SignInAsync(demo.Key);
@@ -151,6 +182,13 @@ public class DemoAccountTests
         var deniedIdentityGet = await RunFilterAsync(filter, "Account", "ConfirmEmailChange", HttpMethods.Get);
         Assert.IsType<ForbidResult>(deniedIdentityGet.Result);
 
+        var deniedDeleteGet = await RunFilterAsync(filter, "CourseClass", "Delete", HttpMethods.Get);
+        Assert.IsType<ForbidResult>(deniedDeleteGet.Result);
+
+        var allowedRead = await RunFilterAsync(filter, "CourseClass", "Index", HttpMethods.Get);
+        Assert.Null(allowedRead.Result);
+        Assert.True(allowedRead.NextExecuted);
+
         var logout = await RunFilterAsync(filter, "Account", "Logout", HttpMethods.Post);
         Assert.Null(logout.Result);
         Assert.True(logout.NextExecuted);
@@ -214,12 +252,12 @@ public class DemoAccountTests
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Identity:BootstrapAdminPassword"] = "Bootstrap!9024",
+                ["Identity:BootstrapAdminPassword"] = BootstrapAdminPassword,
                 ["DemoAccounts:Enabled"] = demoAccountsEnabled.ToString(),
-                ["DemoAccounts:AdminPassword"] = DemoUsers[0].Password,
-                ["DemoAccounts:AcademicStaffPassword"] = DemoUsers[1].Password,
-                ["DemoAccounts:LecturerPassword"] = DemoUsers[2].Password,
-                ["DemoAccounts:StudentPassword"] = DemoUsers[3].Password
+                ["DemoAccounts:AdminPassword"] = DemoPasswords["admin"],
+                ["DemoAccounts:AcademicStaffPassword"] = DemoPasswords["academicstaff"],
+                ["DemoAccounts:LecturerPassword"] = DemoPasswords["lecturer"],
+                ["DemoAccounts:StudentPassword"] = DemoPasswords["student"]
             })
             .Build();
         var environment = new TestHostEnvironment(environmentName);

@@ -38,12 +38,14 @@ public sealed class DemoAccountReadOnlyFilter : IAsyncActionFilter
         var isUnsafeMethod = !HttpMethods.IsGet(context.HttpContext.Request.Method) &&
             !HttpMethods.IsHead(context.HttpContext.Request.Method) &&
             !HttpMethods.IsOptions(context.HttpContext.Request.Method);
+        var isDeleteGet = HttpMethods.IsGet(context.HttpContext.Request.Method) &&
+            string.Equals(action, "Delete", StringComparison.OrdinalIgnoreCase);
         var isIdentityMutationGet = HttpMethods.IsGet(context.HttpContext.Request.Method) &&
             string.Equals(controller, "Account", StringComparison.OrdinalIgnoreCase) &&
             (string.Equals(action, "ConfirmEmail", StringComparison.OrdinalIgnoreCase) ||
              string.Equals(action, "ConfirmEmailChange", StringComparison.OrdinalIgnoreCase));
 
-        if (isUnsafeMethod || isIdentityMutationGet)
+        if (isUnsafeMethod || isDeleteGet || isIdentityMutationGet)
         {
             context.Result = new ForbidResult();
             return;
